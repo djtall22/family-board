@@ -58,6 +58,7 @@ button { font: inherit; color: inherit; }
 button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outline-offset: 2px; }
 
 #stage {
+  --lab: 116px;
   position: absolute; top: 0; left: 0;
   width: 864px; height: 1536px; box-sizing: border-box;
   padding: 18px 22px 22px;
@@ -66,9 +67,9 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 }
 
 .sec { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.legend { display: flex; gap: 11px; font-size: 18px; font-weight: 700; flex-wrap: nowrap; overflow: hidden; }
-.legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.legend i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); display: block; }
+.legend { display: flex; gap: 7px; font-size: 18px; font-weight: 700; flex-wrap: nowrap; overflow: hidden; }
+.nchip { display: flex; align-items: center; white-space: nowrap; border: 0; background: var(--c); color: var(--ci); border-radius: 7px; padding: 4px 10px; line-height: 1.1; font: inherit; font-weight: 700; cursor: pointer; }
+.nchip.off { opacity: .4; text-decoration: line-through; }
 .head-right { display: flex; align-items: center; gap: 8px; }
 .pill-btn:disabled { opacity: .4; cursor: default; }
 .toast { position: absolute; left: 50%; bottom: 250px; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 22px; max-width: 760px; padding: 14px 16px 14px 26px; border-radius: 999px; background: var(--ink); color: var(--card); font-size: 22px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
@@ -90,9 +91,23 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .topbar { flex: none; height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .bottom-grid { flex: none; display: flex; flex-direction: column; gap: 10px; }
 .todo-grid { display: flex; flex-direction: column; gap: 8px; }
-.prow { position: relative; height: 65px; display: grid; grid-template-columns: 122px 1fr 96px; align-items: stretch; overflow: hidden; border-left: 10px solid var(--c); }
-.pname { display: flex; flex-direction: column; justify-content: center; padding: 0 6px 0 12px; }
-.pname b { font-family: var(--font-display); font-weight: 800; font-size: 25px; line-height: 1; color: var(--c); }
+.prow { position: relative; display: grid; grid-template-columns: var(--lab) 1fr 96px; grid-template-rows: 54px 62px; align-items: stretch; overflow: hidden; box-shadow: inset 8px 0 0 var(--c), 0 1px 2px var(--shadow); }
+.prow .pname { grid-row: 1 / 3; grid-column: 1; }
+.klunch { grid-row: 1; grid-column: 2 / -1; min-width: 0; border-bottom: 1px solid var(--line); }
+.lwrap { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.lwrap::-webkit-scrollbar { display: none; }
+.lgrid { display: grid; grid-template-columns: var(--dcols); grid-template-rows: 100%; width: max-content; height: 100%; }
+.lc { grid-row: 1; display: flex; align-items: stretch; padding: 5px 3px; border-left: 1px solid var(--line); box-sizing: border-box; min-width: 0; }
+.lc .lb.one { height: 100%; padding: 2px 3px; }
+.wodc { background: var(--weekend); }
+.wod { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; text-align: left; border: 0; border-left: 5px solid var(--c); border-radius: 7px; padding: 2px 10px; background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--ink); cursor: pointer; overflow: hidden; }
+.wod b { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wod span { font-size: 14px; line-height: 1.15; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prow .tasks { grid-row: 2; grid-column: 2; }
+.prow .adder { grid-row: 2; grid-column: 3; }
+.pname { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 6px 0 18px; }
+.pname .nchip { align-self: flex-start; font-family: var(--font-display); font-weight: 800; font-size: 25px; line-height: 1; background: var(--c); color: var(--ci); border-radius: 7px; padding: 3px 8px 4px; }
+.pname .count { margin-top: 3px; }
 .prow .tasks { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 8px; padding: 5px 2px; align-items: stretch; scroll-snap-type: x proximity; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 .prow .tasks::-webkit-scrollbar { display: none; }
@@ -104,7 +119,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .prow .empty-row { align-self: center; font-size: 18px; color: var(--muted); padding-left: 6px; }
 .prow .adder { margin: 0; display: flex; align-items: center; padding: 0 8px 0 4px; }
 .prow .add { height: 50px; padding: 0; }
-.prow .add-input { position: absolute; left: 132px; right: 10px; top: 7px; bottom: 7px; width: auto; z-index: 2; }
+.prow .add-input { position: absolute; left: calc(var(--lab) + 6px); right: 10px; top: 61px; bottom: 7px; width: auto; z-index: 2; }
 .shop-btn { flex: none; height: 65px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border: 0; border-left: 10px solid var(--navy); text-align: left; cursor: pointer; color: var(--ink); }
 .shop-btn svg { flex: none; width: 30px; height: 30px; color: var(--navy-text); }
 .shop-btn b { font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--navy-text); }
@@ -137,8 +152,9 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .task.done .label { text-decoration: line-through; color: var(--muted); }
 .txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .due { align-self: flex-start; font-size: 16px; font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 1px 7px; }
-.due.today { color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--card)); }
-.due.late { color: #fff; background: var(--late); }
+/* Same for every kid: green = due today, red = overdue (the words differ too, for color blindness) */
+.due.today { color: #fff; background: #1E8E3E; }
+.due.late { color: #fff; background: #C42B2B; }
 .task.done .due { display: none; }
 .del { flex: none; background: none; border: 0; color: var(--muted); font-size: 28px; line-height: 1; padding: 5px 3px; cursor: pointer; }
 .adder { flex: none; margin-top: 6px; }
@@ -148,12 +164,12 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 /* Calendar */
 .cal-sec { flex: 1; }
 .cal {
-  --lab: 84px;
+  --lab: 116px;
   flex: 1; min-height: 0; overflow: hidden; position: relative;
   display: grid; grid-template-columns: var(--lab) 1fr; grid-template-rows: auto 1fr auto;
 }
 .band, .hgrid { display: grid; grid-template-rows: 62px var(--adh, 34px) 30px; }
-.mband, .mgrid { display: grid; grid-template-rows: 50px repeat(var(--kids, 3), 54px) 56px; }
+.mband, .mgrid { display: grid; grid-template-rows: 50px 56px; }
 .mlabels { grid-row: 3; grid-column: 1; border-top: 2px solid var(--line); }
 .mwrap { grid-row: 3; grid-column: 2; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-top: 2px solid var(--line); }
 .mwrap::-webkit-scrollbar { display: none; }
@@ -165,6 +181,25 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .body { grid-row: 2; grid-column: 1 / -1; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; border-top: 1px solid var(--line); }
 .bgrid { display: grid; grid-template-columns: var(--lab) var(--dcols); width: max-content; }
 .corner { border-bottom: 1px solid var(--line); }
+/* Weather: current conditions in the corner, a small forecast beside each upcoming date */
+.wx { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 0 4px; }
+.wx-now { display: flex; align-items: center; gap: 4px; }
+.wx-now svg { width: 30px; height: 30px; flex: none; }
+.wx-now b { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1; }
+.wx-sub { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.wx-sub svg, .fc .fc-p svg { width: 10px; height: 10px; vertical-align: -1px; }
+.pop, .fc-p { color: #3B8FE0; }
+.hgrid .dh { flex-direction: row; gap: 10px; }
+.dh .dd { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.fc { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fc > svg { width: 24px; height: 24px; }
+.fc-t { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; line-height: 1.1; }
+.fc-p { font-size: 12px; font-weight: 700; white-space: nowrap; line-height: 1.1; }
+/* Today's hourly chance of rain or snow, left of each hour label */
+.hp { position: absolute; left: 6px; transform: translateY(-50%); display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--muted); opacity: .75; font-variant-numeric: tabular-nums; }
+.hp svg { width: 11px; height: 11px; }
+.hp.wet { color: #3B8FE0; opacity: 1; font-size: 15px; }
+.gutter.away .hp { display: none; }
 .rl { display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; text-align: right; line-height: 1.1; border-bottom: 1px solid var(--line); }
 .rl.meal { background: var(--meal); }
 .rl.allday, .ad { border-bottom: 2px solid var(--line); }
@@ -185,10 +220,11 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .lb.one { flex: 1; width: 100%; font-size: var(--touch); line-height: 1.05; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .lb.one .mt2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
 .lb.one.none { background: var(--off-bg); border-color: var(--off-bg); color: var(--muted); font-weight: 600; }
-.lb.one.buy, .lb.one.bring { background: var(--c); border-color: var(--c); color: #fff; }
+.lb.one.buy, .lb.one.bring { background: var(--c); border-color: var(--c); color: var(--ci); }
 .lb.one svg { flex: none; width: 18px; height: 18px; }
-.rl.kid { color: var(--c); font-size: 14px; font-weight: 800; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; border-left: 5px solid var(--c); }
-.rl.kid small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.rl.kid { flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; padding-right: 6px; }
+.kchip { background: var(--c); color: var(--ci); font-family: var(--font-display); font-weight: 800; font-size: 25px; line-height: 1; text-transform: none; letter-spacing: 0; border-radius: 7px; padding: 3px 8px 4px; }
+.rl.kid small { font-size: 11px; padding-right: 2px; color: var(--muted); font-weight: 700; }
 .ml.lunch1 { padding: 4px 2px; align-items: stretch; }
 .ml.lunch1 .lb.one { padding: 2px 1px; letter-spacing: -.01em; min-height: 0; height: 100%; }
 .ad { border-left: 1px solid var(--line); padding: 4px 3px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; justify-content: flex-start; }
@@ -207,18 +243,26 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .er { border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
 .erc { border: 0; background: var(--chip-bg); color: var(--navy-text); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .gutter { position: sticky; left: 0; z-index: 3; grid-row: 1; grid-column: 1; background: var(--card); }
-.hl { position: absolute; right: 8px; font-size: 14px; font-weight: 700; color: var(--muted); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+/* Hour labels match the largest event text (30px) and are centered on their hour line */
+.hh { position: absolute; right: 10px; width: 22px; height: 3px; border-radius: 2px; background: var(--muted); opacity: .55; transform: translateY(-50%); }
+.hl { position: absolute; right: 10px; font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1; color: var(--muted); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .col {
   position: relative; grid-row: 1; border-left: 1px solid var(--line); cursor: pointer;
   background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px);
   background-size: 100% calc(100% / 24);
 }
-.blk { position: absolute; box-sizing: border-box; border-radius: 6px; background: var(--c); color: #fff; padding: 3px 5px; border: 1.5px solid var(--card); overflow: hidden; font-size: 15px; line-height: 1.12; }
-.blk b { display: block; font-weight: 700; overflow-wrap: anywhere; }
-.blk .tm { display: block; font-size: 13px; opacity: .9; margin-top: 1px; }
+/* Dashed half-hour lines: a dashed fill, masked down to a thin line at each half hour */
+.col::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, var(--line) 0 7px, transparent 7px 13px);
+  -webkit-mask: linear-gradient(to bottom, transparent calc(50% - 1px), #000 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) 0 0 / 100% calc(100% / 24) repeat-y;
+  mask: linear-gradient(to bottom, transparent calc(50% - 1px), #000 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) 0 0 / 100% calc(100% / 24) repeat-y; }
+.blk { position: absolute; box-sizing: border-box; border-radius: 6px; background: var(--c); color: var(--ci, #fff); padding: 3px 5px; border: 1.5px solid var(--card); overflow: hidden; font-size: 15px; line-height: 1.12; }
+.blk b { display: block; font-weight: 700; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+.blk .tm { white-space: nowrap; }
+.blk .tm { display: block; font-size: .82em; opacity: .9; margin-top: 1px; }
 .today-col .blk { font-size: 17px; padding: 4px 7px; }
-.today-col .blk .tm { font-size: 14px; }
-.now { position: absolute; left: -1px; right: 0; height: 3px; background: var(--late); z-index: 2; pointer-events: none; }
+
+.now { position: absolute; left: -1px; right: 0; height: 3px; background: var(--late); z-index: 50; pointer-events: none; }
 .now::before { content: ""; position: absolute; left: -6px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: var(--late); }
 .home { position: absolute; right: 18px; top: 186px; z-index: 6; border: 0; border-radius: 999px; background: var(--navy); color: #fff; padding: 14px 24px; font-size: 21px; font-weight: 700; box-shadow: 0 6px 18px rgba(15,22,34,.28); cursor: pointer; }
 .home[hidden] { display: none; }
@@ -261,6 +305,12 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .setup-box details input { margin-top: 10px; }
 .setup-go { height: 90px; border: 0; border-radius: 22px; background: var(--navy); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 34px; cursor: pointer; }
 .setup-go:disabled { opacity: .5; }
+
+/* Dark mode: a thin light outline keeps dark colors (like navy) visible on the dark background */
+:root[data-theme="dark"] .blk, :root[data-theme="dark"] .kchip, :root[data-theme="dark"] .nchip, :root[data-theme="dark"] .lb.one.buy, :root[data-theme="dark"] .lb.one.bring { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.28); }
+:root[data-theme="dark"] .box { border-color: color-mix(in srgb, var(--c) 55%, white); }
+:root[data-theme="dark"] .wod { border-left-color: color-mix(in srgb, var(--c) 60%, white); background: color-mix(in srgb, var(--c) 30%, var(--card)); }
+:root[data-theme="dark"] .prow { box-shadow: inset 8px 0 0 color-mix(in srgb, var(--c) 70%, white); }
 
 /* Day detail sheet */
 .overlay { position: absolute; inset: 0; background: rgba(15,22,34,.5); display: grid; place-items: center; z-index: 5; }
@@ -441,8 +491,17 @@ function applyData(d) {
   meals = d.meals || {};
   menus = d.menus || {};
   occasions = d.occasions || [];
+  const place = d.weather || null;
+  if (JSON.stringify(place) !== JSON.stringify(wxPlace)) { wxPlace = place; fetchWeather(); }
 }
 const colorOf = id => (WHO[id] || WHO.family || FAMILY).color;
+/* Text on a person's color: white or dark ink, whichever reads better (light blue, yellow, teal get dark text). */
+function inkOn(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.064 ? '#FFFFFF' : '#17202D';
+}
+const css = id => `--c:${colorOf(id)};--ci:#FFFFFF`;   // all name tags and events use white text
 const nameOf = id => (WHO[id] || WHO.family || FAMILY).name;
 
 async function refresh() {
@@ -533,23 +592,41 @@ function addTodo(who, text) {
   remember(`Added “${text}”`, () => { todos = todos.filter(x => x.id !== t.id); send('todo.delete', { id: t.id }); renderTodos(); });
 }
 
-function renderTodos() {
-  const keep = Object.fromEntries([...document.querySelectorAll('.prow')].map(r => [r.dataset.id, r.querySelector('.tasks').scrollLeft]));
+/* Each kid gets one section: name tag on the left, lunch picks on top (lined up with the
+   calendar's days), to-dos underneath. Built once; lunch and to-dos are refilled in place. */
+let kidSlots = {}, kidSig = '';
+function renderKids() {
+  const sig = KIDS.map(k => k + nameOf(k) + colorOf(k)).join('|');
+  if (sig === kidSig) return;
+  kidSig = sig; kidSlots = {};
   $('#todoGrid').replaceChildren(...KIDS.map(id => {
     const p = WHO[id];
+    const count = el('span', { class: 'count' });
+    const lunch = el('div', { class: 'klunch' });
+    const tasks = el('ul', { class: 'tasks', 'aria-label': `${p.name}'s to-dos` });
+    ['pointerdown', 'touchstart', 'wheel', 'scroll'].forEach(ev => tasks.addEventListener(ev, markTouch, { passive: true }));
+    kidSlots[id] = { count, lunch, tasks };
+    return el('section', { class: 'prow card', style: css(id), 'data-id': id },
+      el('div', { class: 'pname' }, el('button', { type: 'button', class: 'nchip', 'data-who': id, 'aria-pressed': 'false', 'aria-label': `Show only ${p.name}'s events`, onclick: () => toggleFocus(id) }, p.name), count),
+      lunch, tasks,
+      addControl(`Add for ${p.name}`, text => addTodo(id, text)));
+  }));
+}
+function renderTodos() {
+  renderKids();
+  applyFocus();
+  KIDS.forEach(id => {
+    const slot = kidSlots[id];
     const list = todos.filter(t => t.who === id);
     const left = list.filter(t => !t.done).length;
     const sorted = [...list].sort((a, b) => a.done - b.done || (a.due || '9999').localeCompare(b.due || '9999'));
-    const ul = el('ul', { class: 'tasks', 'aria-label': `${p.name}'s to-dos` }, sorted.length
+    const keep = slot.tasks.scrollLeft;
+    slot.count.textContent = left ? `${left} left` : 'All done';
+    slot.tasks.replaceChildren(...(sorted.length
       ? sorted.map(t => taskRow(t, () => toggleTodo(t.id), () => deleteTodo(t.id)))
-      : el('li', { class: 'empty-row' }, 'Nothing to do'));
-    ['pointerdown', 'touchstart', 'wheel', 'scroll'].forEach(ev => ul.addEventListener(ev, markTouch, { passive: true }));
-    return el('section', { class: 'prow card', style: `--c:${p.color}`, 'data-id': id },
-      el('div', { class: 'pname' }, el('b', {}, p.name), el('span', { class: 'count' }, left ? `${left} left` : 'All done')),
-      ul,
-      addControl(`Add for ${p.name}`, text => addTodo(id, text)));
-  }));
-  document.querySelectorAll('.prow').forEach(r => { r.querySelector('.tasks').scrollLeft = keep[r.dataset.id] || 0; });
+      : [el('li', { class: 'empty-row' }, 'Nothing to do')]));
+    slot.tasks.scrollLeft = keep;
+  });
 }
 
 /* ---------- Calendar ---------- */
@@ -558,32 +635,57 @@ let dayEvents = {};
 let lastHourPx = 0;
 let lastTouch = 0;
 const markTouch = () => { lastTouch = Date.now(); };
-const hourPx = () => { const b = $('#calBody'); return b ? b.clientHeight / ((VIEW_END - VIEW_START) / 60) : 0; };
-const homeTop = () => hourPx() * VIEW_START / 60;
+const TOP_GAP = 26;   // space above 2 PM and below 9 PM so their centered labels show in full
+const hourPx = () => { const b = $('#calBody'); return b ? (b.clientHeight - 2 * TOP_GAP) / ((VIEW_END - VIEW_START) / 60) : 0; };
+const homeTop = () => hourPx() * VIEW_START / 60 - TOP_GAP;
 function atHome() { const b = $('#calBody'); return !b || (b.scrollLeft < 4 && Math.abs(b.scrollTop - homeTop()) < 4); }
 function goHome(smooth) { const b = $('#calBody'); if (b) b.scrollTo({ left: 0, top: homeTop(), behavior: smooth ? 'smooth' : 'auto' }); }
 function updateHome() { const h = $('#homeBtn'); if (h) h.hidden = atHome(); }
 
+/* Google Calendar-style layout. Events that start within 30 minutes of each other sit side by side.
+   An event that starts later sits on top of the longer one it overlaps, shifted right, so the
+   earlier event keeps most of its width instead of every event becoming a thin column. */
+const SAME_START = 30, INDENT = 14; // minutes, percent of the day column
 function layoutDay(list) {
   const evs = list.filter(e => e.start)
     .map(e => ({ ...e, s: toMin(e.start), en: Math.max(toMin(e.end || e.start), toMin(e.start) + 15) }))
     .sort((a, b) => a.s - b.s || b.en - a.en);
-  const clusters = []; let cur = [], curEnd = -1;
+  const overlaps = (a, b) => a.s < b.en && b.s < a.en;
+  const groups = [];
   for (const e of evs) {
-    if (cur.length && e.s >= curEnd) { clusters.push(cur); cur = []; curEnd = -1; }
-    cur.push(e); curEnd = Math.max(curEnd, e.en);
-  }
-  if (cur.length) clusters.push(cur);
-  for (const c of clusters) {
-    const ends = [];
-    for (const e of c) {
-      let lane = ends.findIndex(end => end <= e.s);
-      if (lane < 0) { lane = ends.length; ends.push(0); }
-      ends[lane] = e.en; e.lane = lane;
+    let g = groups.find(g => e.s - g.s < SAME_START && g.items.some(x => overlaps(x, e)));
+    if (!g) {
+      const under = groups.filter(o => o.items.some(x => overlaps(x, e)));
+      g = { s: e.s, items: [], depth: under.length ? Math.max(...under.map(o => o.depth)) + 1 : 0 };
+      groups.push(g);
     }
-    c.forEach(e => (e.lanes = ends.length));
+    g.items.push(e);
+  }
+  for (const g of groups) {
+    const left = Math.min(g.depth * INDENT, 60), span = 100 - left, w = span / g.items.length;
+    g.items.forEach((e, i) => { e.left = left + i * w; e.width = w; e.z = g.depth + 1; });
   }
   return evs;
+}
+
+/* Event text grows to fill its block, so big events can be read from across the kitchen.
+   Estimated from the block's size (no page measuring), between MIN and MAX font sizes. */
+const EV_MIN = 15, EV_MIN_TODAY = 17, EV_MAX = 30;
+function fitFont(title, w, h, hasTime, minF) {
+  const words = title.split(/\s+/).filter(Boolean);
+  for (let f = EV_MAX; f > minF; f--) {
+    const perLine = Math.max(1, Math.floor((w - 10) / (0.62 * f)));
+    if (words.some(wd => wd.length > perLine)) continue;   // every word must fit on a line
+    let lines = 1, used = 0;
+    for (const wd of words) {
+      const len = wd.length;
+      if (used && used + 1 + len > perLine) { lines++; used = 0; }
+      used += (used ? 1 : 0) + len;
+    }
+    const need = lines * 1.12 * f + (hasTime ? 0.85 * f * 1.2 + 2 : 0) + 7;
+    if (need <= h) return f;
+  }
+  return minF;
 }
 
 function schoolOf(kid) { return (WHO[kid] && WHO[kid].school) || ''; }
@@ -612,8 +714,8 @@ function renderCalendar() {
   const isWknd = d => d.getDay() === 0 || d.getDay() === 6;
   const wk = d => (isWknd(d) ? ' weekend' : '');
 
-  const unit = (cal.clientWidth - 84) / 5.7; // today (1.7 units) + 4 more days on screen
-  cal.style.setProperty('--dcols', `${unit * 1.7}px repeat(${NUM_DAYS - 1}, ${unit}px)`);
+  const unit = (cal.clientWidth - 116) / 5.7; // today (1.7 units) + 4 more days on screen
+  $('#stage').style.setProperty('--dcols', `${unit * 1.7}px repeat(${NUM_DAYS - 1}, ${unit}px)`);
   cal.style.setProperty('--kids', KIDS.length);
 
   const adLists = days.map(d => (dayEvents[iso(d)] || []).filter(e => !e.start));
@@ -623,7 +725,7 @@ function renderCalendar() {
   cal.style.setProperty('--adh', allDayOpen ? `${10 + adMax * 23}px` : '34px');
   const toggleAd = () => { markTouch(); allDayOpen = !allDayOpen; renderCalendar(); };
   const labels = el('div', { class: 'band labels' },
-    el('div', { class: 'corner' }),
+    el('div', { class: 'corner wx', html: wxCorner() }),
     el('div', { class: 'rl allday' }, adCan
       ? el('button', { type: 'button', class: 'adtog', 'aria-expanded': String(allDayOpen), 'aria-label': allDayOpen ? 'Close all-day events' : 'Show all all-day events', onclick: toggleAd },
           'All day', el('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }))
@@ -631,10 +733,10 @@ function renderCalendar() {
     el('div', { class: 'rl earlier' }, 'Before 2p'));
   const mlabels = el('div', { class: 'mband mlabels' },
     el('div', { class: 'rl meal' }, 'Breakfast'),
-    ...KIDS.map(k => el('div', { class: 'rl meal kid', style: `--c:${colorOf(k)}` }, nameOf(k), el('small', {}, 'lunch'))),
     el('div', { class: 'rl meal dinner' }, 'Dinner'));
 
   const hgrid = el('div', { class: 'hgrid' }), mgrid = el('div', { class: 'mgrid' });
+  const lunchGrids = Object.fromEntries(KIDS.map(k => [k, el('div', { class: 'lgrid' })]));
   const put = (node, row, col) => { node.style.gridRow = row; node.style.gridColumn = col; hgrid.append(node); };
   const mput = (node, row, col) => { node.style.gridRow = row; node.style.gridColumn = col; mgrid.append(node); };
   days.forEach((d, i) => {
@@ -642,15 +744,30 @@ function renderCalendar() {
     const wd = i === 0 ? 'Today' : WD[d.getDay()].slice(0, 3) + (d.getDate() === 1 ? ' ' + MO[d.getMonth()].slice(0, 3) : '');
     put(el('button', { type: 'button', class: 'dh' + (i === 0 ? ' today' : '') + wk(d), onclick: () => openDay(d),
         'aria-label': `${WD[d.getDay()]} ${MO[d.getMonth()]} ${d.getDate()}` },
-      el('span', { class: 'wd' }, wd), el('span', { class: 'n' }, String(d.getDate()))), 1, c);
+      el('span', { class: 'dd' }, el('span', { class: 'wd' }, wd), el('span', { class: 'n' }, String(d.getDate()))),
+      i >= 1 && i <= 4 ? wxDay(key) : null), 1, c);
 
     const m = meals[key] || {};
     mput(el('div', { class: 'ml' + tcol }, el('span', { class: 'mt' }, m.Breakfast || '')), 1, c);
 
-    // Lunch: one button per kid on school days: gray (shows the menu) -> buying -> bringing -> gray
+    // Lunch lives in each kid's section below: one button per school day, gray (shows the menu) -> buying -> bringing -> gray
     const school = isSchoolDay(d, key);
-    KIDS.forEach((k, j) => {
-      const cell = el('div', { class: 'ml lunch1' + tcol, style: `--c:${colorOf(k)}` });
+    const dow = d.getDay();
+    KIDS.forEach(k => {
+      // Weekends: Saturday and Sunday share one cell with the kid's word of the weekend
+      if (dow === 0 && i > 0) return;                       // Sunday is covered by Saturday's cell
+      if (dow === 6 || dow === 0) {
+        const sat = dow === 6 ? key : iso(addDays(d, -1));
+        const w = wordFor(k, sat);
+        const cell = el('div', { class: 'lc wodc' + tcol });
+        cell.style.gridColumn = dow === 6 && i + 1 < NUM_DAYS ? `${c} / span 2` : String(c);
+        if (w) cell.append(el('button', { type: 'button', class: 'wod', 'aria-label': `Word of the weekend: ${w[0]}, ${w[1]}`,
+            onclick: ev => { ev.stopPropagation(); openWord(k, w); } },
+          el('b', {}, w[0]), el('span', {}, w[1])));
+        lunchGrids[k].append(cell);
+        return;
+      }
+      const cell = el('div', { class: 'lc' + tcol + wk(d) });
       if (school) {
         const pick = (lunch[key] && lunch[key][k]) || null, name = nameOf(k);
         const menu = (menus[key] && menus[key][schoolOf(k)]) || 'School lunch';
@@ -661,14 +778,15 @@ function renderCalendar() {
             onclick: ev => { ev.stopPropagation(); markTouch(); setLunch(key, k, next); } },
           pick === 'bring' ? [el('span', { html: BAG }), el('span', {}, 'Bring')] : el('span', { class: 'mt2' }, menu)));
       }
-      mput(cell, 2 + j, c);
+      cell.style.gridColumn = c;
+      lunchGrids[k].append(cell);
     });
-    mput(el('div', { class: 'ml dinner' + tcol }, el('span', { class: 'mt' }, m.Dinner || '')), 2 + KIDS.length, c);
+    mput(el('div', { class: 'ml dinner' + tcol }, el('span', { class: 'mt' }, m.Dinner || '')), 2, c);
 
     const all = (dayEvents[key] || []).filter(e => !e.start).sort((a, b) => !!b.bday - !!a.bday);
     const shown = allDayOpen ? all : all.slice(0, 1);
     put(el('div', { class: 'ad' + tcol + wk(d) + (allDayOpen ? '' : ' closed') },
-      shown.map(e => el('div', { class: 'adp' + (e.bday ? ' bday' : ''), style: `--c:${colorOf(e.who)}`, title: e.title },
+      shown.map(e => el('div', { class: 'adp' + (e.bday ? ' bday' : ''), style: css(e.who), 'data-who': WHO[e.who] ? e.who : 'family', title: e.title },
         e.bday ? el('span', { html: CAKE }) : null, e.title)),
       !allDayOpen && all.length > 1 ? el('button', { type: 'button', class: 'admore chip', 'aria-label': `${all.length - 1} more all-day events`, onclick: toggleAd }, `+${all.length - 1}`) : null), 2, c);
 
@@ -682,18 +800,27 @@ function renderCalendar() {
 
   const bgrid = el('div', { class: 'bgrid' });
   const gutter = el('div', { class: 'gutter' });
-  for (let h = 1; h < 24; h++) gutter.append(el('div', { class: 'hl', style: `top:${h / 24 * 100}%` }, (h % 12 || 12) + (h < 12 ? 'a' : 'p')));
+  gutter.append(el('div', { class: 'hh', style: `top:${0.5 / 24 * 100}%` }));
+  for (let h = 1; h < 24; h++) {
+    gutter.append(el('div', { class: 'hl', style: `top:${h / 24 * 100}%` }, (h % 12 || 12) + (h < 12 ? 'a' : 'p')));
+    const hp = wxHour(h);
+    if (hp != null) gutter.append(el('div', { class: 'hp' + (hp >= 30 ? ' wet' : ''), style: `top:${h / 24 * 100}%`, html: DROP + hp + '%' }));
+    gutter.append(el('div', { class: 'hh', style: `top:${(h + 0.5) / 24 * 100}%` }));   // half-hour dash
+  }
   bgrid.append(gutter);
+  const sized = [];
   days.forEach((d, i) => {
     const col = el('div', { class: 'col' + (i === 0 ? ' today-col' : '') + wk(d), style: `grid-column:${i + 2}`, onclick: () => openDay(d) });
-    for (const e of layoutDay(dayEvents[iso(d)] || [])) {
-      const w = 100 / e.lanes;
-      col.append(el('div', {
-          class: 'blk',
-          style: `--c:${colorOf(e.who)};top:${e.s / 1440 * 100}%;height:${(e.en - e.s) / 1440 * 100}%;left:${e.lane * w}%;width:${w}%`,
+    const laid = layoutDay(dayEvents[iso(d)] || []);
+    for (const e of laid) {
+      const blk = el('div', {
+          class: 'blk', 'data-who': WHO[e.who] ? e.who : 'family',
+          style: `${css(e.who)};top:${e.s / 1440 * 100}%;height:${(e.en - e.s) / 1440 * 100}%;left:${e.left}%;width:${e.width}%;z-index:${e.z}`,
           title: `${fmtTime(e.start, true)}–${fmtTime(e.end, true)} ${e.title}` },
         el('b', {}, e.title),
-        e.en - e.s >= 40 ? el('span', { class: 'tm' }, `${fmtTime(e.start)}–${fmtTime(e.end)}`) : null));
+        e.en - e.s >= 40 ? el('span', { class: 'tm' }, `${fmtTime(e.start)}–${fmtTime(e.end)}`) : null);
+      col.append(blk);
+      sized.push({ blk, e, day: laid, colW: i === 0 ? unit * 1.7 : unit, min: i === 0 ? EV_MIN_TODAY : EV_MIN });
     }
     if (i === 0) {
       const now = new Date();
@@ -706,22 +833,33 @@ function renderCalendar() {
   const body = el('div', { class: 'body', id: 'calBody' }, bgrid);
   const homeBtn = el('button', { type: 'button', class: 'home', id: 'homeBtn', hidden: '', onclick: () => { markTouch(); goHome(true); } }, '↩ Back to today');
   const mwrap = el('div', { class: 'mwrap' }, mgrid);
-  const panes = [body, hwrap, mwrap];
+  // each kid's lunch strip scrolls sideways together with the calendar
+  const lwraps = KIDS.filter(k => kidSlots[k]).map(k => { const w = el('div', { class: 'lwrap' }, lunchGrids[k]); kidSlots[k].lunch.replaceChildren(w); return w; });
+  const panes = [body, hwrap, mwrap, ...lwraps];
   let syncing = false;
   panes.forEach(src => src.addEventListener('scroll', () => {
     if (!syncing) { syncing = true; panes.forEach(p => { if (p !== src) p.scrollLeft = src.scrollLeft; }); syncing = false; }
-    if (src === body) updateHome();
+    if (src === body) { updateHome(); gutter.classList.toggle('away', body.scrollLeft > unit * 0.85); }
   }, { passive: true }));
   panes.forEach(n => ['pointerdown', 'wheel', 'touchstart'].forEach(t => n.addEventListener(t, markTouch, { passive: true })));
   cal.replaceChildren(labels, hwrap, body, mlabels, mwrap, homeBtn);
 
   lastHourPx = hourPx();
   bgrid.style.height = lastHourPx * 24 + 'px';
+  for (const { blk, e, colW, min, day } of sized) {
+    const covers = day.filter(o => o.z > e.z && o.s >= e.s && o.s < e.en && o.left < e.left + e.width && o.left + o.width > e.left);
+    const visEnd = covers.length ? Math.min(...covers.map(o => o.s)) : e.en;
+    const f = fitFont(e.title, colW * e.width / 100 - 3, (visEnd - e.s) / 60 * lastHourPx - 3, visEnd - e.s >= 40 && e.en - e.s >= 40, min);
+    blk.style.fontSize = f + 'px';
+  }
   if (prev) { body.scrollLeft = prev.l; body.scrollTop = prev.h * hourPx(); } else goHome(false);
   hwrap.scrollLeft = mwrap.scrollLeft = body.scrollLeft;
+  lwraps.forEach(w => { w.scrollLeft = body.scrollLeft; });
+  gutter.classList.toggle('away', body.scrollLeft > unit * 0.85);
   updateHome();
 }
 setInterval(() => {
+  if ((focus || dimFamily) && Date.now() - lastTouch > FOCUS_RESET_MS) { focus = null; dimFamily = false; applyFocus(); }
   if (Date.now() - lastTouch > IDLE_RETURN_MS) {
     if (!atHome()) goHome(true);
     if (allDayOpen) { allDayOpen = false; renderCalendar(); }
@@ -729,6 +867,221 @@ setInterval(() => {
   }
   updateHome();
 }, 1000);
+
+/* ---------- Weather (Open-Meteo, free, no key). The location comes from the Settings tab
+   through the helper, so it is never written in this public page. ---------- */
+const WX_ICON = {"sun": "<svg viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"6.5\" fill=\"#F5B301\"/><g stroke=\"#F5B301\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8\"/></g></svg>", "partly": "<svg viewBox=\"0 0 32 32\"><circle cx=\"12\" cy=\"11\" r=\"5.5\" fill=\"#F5B301\"/><g stroke=\"#F5B301\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M12 1.5v2.5M3.5 11H1M5.6 4.6l1.7 1.7M18.4 4.6l-1.7 1.7\"/></g><path d=\"M10 27h15a5 5 0 0 0 .4-10A7 7 0 0 0 12 18.5 4.3 4.3 0 0 0 10 27z\" fill=\"#AEB8C6\"/></svg>", "rain": "<svg viewBox=\"0 0 32 32\"><path d=\"M8 20h16a5 5 0 0 0 .4-10A7 7 0 0 0 10.6 11.5 4.3 4.3 0 0 0 8 20z\" fill=\"#8F9BAD\"/><g stroke=\"#3B8FE0\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M11 23l-2 5M17 23l-2 5M23 23l-2 5\"/></g></svg>", "snow": "<svg viewBox=\"0 0 32 32\"><path d=\"M8 19h16a5 5 0 0 0 .4-10A7 7 0 0 0 10.6 10.5 4.3 4.3 0 0 0 8 19z\" fill=\"#8F9BAD\"/><g fill=\"#7FC4F5\"><circle cx=\"10\" cy=\"24\" r=\"1.8\"/><circle cx=\"16\" cy=\"27\" r=\"1.8\"/><circle cx=\"22\" cy=\"24\" r=\"1.8\"/></g></svg>", "cloudy": "<svg viewBox=\"0 0 32 32\"><path d=\"M7 25h17a5.5 5.5 0 0 0 .5-11A7.5 7.5 0 0 0 10 15.5 4.8 4.8 0 0 0 7 25z\" fill=\"#AEB8C6\"/></svg>", "moon": "<svg viewBox=\"0 0 32 32\"><path d=\"M20.5 4.5a11 11 0 1 0 7 17.5A9 9 0 0 1 20.5 4.5z\" fill=\"#F2D06B\"/></svg>", "storm": "<svg viewBox=\"0 0 32 32\"><path d=\"M8 19h16a5 5 0 0 0 .4-10A7 7 0 0 0 10.6 10.5 4.3 4.3 0 0 0 8 19z\" fill=\"#8F9BAD\"/><path d=\"M17 17l-4 7h4l-2 6 6-9h-4l2-4z\" fill=\"#F5B301\"/></svg>", "fog": "<svg viewBox=\"0 0 32 32\"><path d=\"M8 17h16a5 5 0 0 0 .4-10A7 7 0 0 0 10.6 8.5 4.3 4.3 0 0 0 8 17z\" fill=\"#AEB8C6\"/><g stroke=\"#AEB8C6\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M6 22h20M9 27h14\"/></g></svg>"};
+const DROP = '<svg viewBox="0 0 12 12"><path d="M6 1C4.5 3.5 2.5 5.5 2.5 7.5a3.5 3.5 0 0 0 7 0C9.5 5.5 7.5 3.5 6 1z" fill="currentColor"/></svg>';
+let wxPlace = null, wx = load('fb.wx', null), wxTimer = 0;
+function wxIcon(code, isDay) {
+  if (code === 0 || code === 1) return isDay === 0 ? WX_ICON.moon : WX_ICON.sun;
+  if (code === 2) return isDay === 0 ? WX_ICON.cloudy : WX_ICON.partly;
+  if (code === 3) return WX_ICON.cloudy;
+  if (code === 45 || code === 48) return WX_ICON.fog;
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return WX_ICON.snow;
+  if (code >= 95) return WX_ICON.storm;
+  if (code >= 51) return WX_ICON.rain;
+  return WX_ICON.cloudy;
+}
+async function fetchWeather() {
+  clearTimeout(wxTimer);
+  wxTimer = setTimeout(fetchWeather, 15 * 60000);   // every 15 minutes
+  if (!wxPlace) return;
+  const q = new URLSearchParams({
+    latitude: wxPlace.lat, longitude: wxPlace.lon, timezone: 'auto', forecast_days: 7,
+    temperature_unit: 'fahrenheit', current: 'temperature_2m,weather_code,is_day',
+    hourly: 'precipitation_probability',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' });
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q);
+    if (!r.ok) return;
+    const j = await r.json();
+    const daily = {};
+    j.daily.time.forEach((t, i) => { daily[t] = { code: j.daily.weather_code[i], hi: Math.round(j.daily.temperature_2m_max[i]),
+      lo: Math.round(j.daily.temperature_2m_min[i]), pop: j.daily.precipitation_probability_max[i] }; });
+    const hourly = {};
+    j.hourly.time.forEach((t, i) => { hourly[t.slice(0, 13)] = j.hourly.precipitation_probability[i]; });
+    wx = { at: Date.now(), now: { t: Math.round(j.current.temperature_2m), code: j.current.weather_code, isDay: j.current.is_day }, daily, hourly };
+    save('fb.wx', wx);
+    renderCalendar();
+  } catch (e) { /* keep the last forecast */ }
+}
+function wxFresh() { return wx && Date.now() - wx.at < 6 * 3600000; }   // ignore a forecast older than 6 hours
+function popTag(p) { return p == null ? '' : `<span class="pop">${DROP}${p}%</span>`; }
+function wxCorner() {
+  if (!wxFresh()) return '';
+  const d = wx.daily[iso(new Date())] || {};
+  return `<div class="wx-now">${wxIcon(wx.now.code, wx.now.isDay)}<b>${wx.now.t}°</b></div>` +
+    `<div class="wx-sub">${d.hi != null ? `<span>${d.hi}°/${d.lo}°</span>` : ''}${popTag(d.pop)}</div>`;
+}
+function wxDay(key) {
+  const d = wxFresh() && wx.daily[key];
+  if (!d) return null;
+  return el('span', { class: 'fc', html: wxIcon(d.code, 1) + `<span class="fc-t">${d.hi}°/${d.lo}°</span><span class="fc-p">${DROP}${d.pop ?? 0}%</span>` });
+}
+function wxHour(h) {   // today's chance of rain or snow for the hour starting at h; past hours return null
+  if (!wxFresh() || h < new Date().getHours()) return null;
+  const v = wx.hourly[`${iso(new Date())}T${pad(h)}`];
+  return v == null ? null : v;
+}
+
+/* ---------- Weekend word of the day: one word per kid per weekend, from the list set by
+   "Word grade" in the People tab, one 53-word list per grade from 5 (about age 10) to 12 (about age 17).
+   The sheet raises each Word grade by one every July 1, so each kid gets a new list every year. ---------- */
+const WORD_BANDS = {
+  5: [['abundant', 'more than enough; plentiful'], ['ancient', 'very, very old'], ['anxious', 'worried about what might happen'], ['brisk', 'quick and full of energy'],
+      ['cautious', 'careful to avoid danger'], ['clever', 'quick to learn and understand'], ['courage', 'bravery when facing something scary'], ['curious', 'eager to learn or know more'],
+      ['dazzling', 'so bright it is hard to look at'], ['delicate', 'easily broken or damaged'], ['determined', 'not giving up, even when it is hard'], ['drowsy', 'sleepy and slow'],
+      ['eager', 'really wanting to do something'], ['enormous', 'very, very big'], ['fragile', 'easy to break'], ['frantic', 'wild with worry or hurry'],
+      ['generous', 'happy to share with others'], ['gloomy', 'dark, or sad and hopeless'], ['grateful', 'thankful for what you have'], ['hesitate', 'to pause because you are unsure'],
+      ['humble', 'not bragging about yourself'], ['immense', 'huge in size or amount'], ['journey', 'a long trip from one place to another'], ['keen', 'very interested and eager'],
+      ['loyal', 'sticking by a friend or team'], ['magnificent', 'very beautiful and impressive'], ['mischief', 'playful trouble-making'], ['nimble', 'quick and light in moving'],
+      ['obvious', 'easy to see or understand'], ['patient', 'able to wait calmly'], ['peculiar', 'strange or unusual'], ['precise', 'exact and careful'],
+      ['reluctant', 'not wanting to do something'], ['resourceful', 'good at finding clever ways to solve problems'], ['scarce', 'hard to find; not enough'], ['serene', 'calm and peaceful'],
+      ['sturdy', 'strong and hard to break'], ['swift', 'very fast'], ['tedious', 'long, slow and boring'], ['timid', 'shy and easily scared'],
+      ['tremendous', 'very large or great'], ['unique', 'one of a kind'], ['vast', 'extremely large in area'], ['vivid', 'bright and clear, full of life'],
+      ['wander', 'to walk around without a set path'], ['weary', 'very tired'], ['wise', 'showing good judgment'], ['yearn', 'to want something very much'],
+      ['zealous', 'full of energy for something you care about'], ['gleeful', 'full of joy and delight'], ['persevere', 'to keep trying despite difficulty'], ['ponder', 'to think about something carefully'], ['cozy', 'warm, comfortable and relaxing']],
+  7: [['ambiguous', 'having more than one possible meaning'], ['apprehensive', 'uneasy about something that might happen'], ['arduous', 'needing a lot of hard work'], ['benevolent', 'kind and wanting to help others'],
+      ['candid', 'honest and direct'], ['coherent', 'clear, logical and easy to follow'], ['complacent', 'too satisfied to try to improve'], ['conspicuous', 'easy to notice; stands out'],
+      ['diligent', 'careful and hardworking'], ['discern', 'to notice or understand something not obvious'], ['elaborate', 'detailed and complicated'], ['eloquent', 'able to speak or write clearly and powerfully'],
+      ['empathy', 'understanding how someone else feels'], ['feasible', 'possible and practical to do'], ['frugal', 'careful not to waste money'], ['gregarious', 'enjoying being with other people'],
+      ['hypothesis', 'an idea you test with evidence'], ['impartial', 'fair; not taking sides'], ['inevitable', 'certain to happen'], ['integrity', 'being honest and doing what is right'],
+      ['jubilant', 'extremely happy, especially after a win'], ['lethargic', 'slow and lacking energy'], ['meticulous', 'paying great attention to detail'], ['novice', 'a beginner'],
+      ['obsolete', 'no longer used; out of date'], ['optimistic', 'expecting good things to happen'], ['persistent', 'continuing firmly despite problems'], ['plausible', 'seems reasonable or likely'],
+      ['pragmatic', 'focused on what works in real life'], ['prudent', 'wise and careful about the future'], ['reconcile', 'to make peace after a disagreement'], ['resilient', 'able to bounce back after setbacks'],
+      ['scrutinize', 'to examine very closely'], ['skeptical', 'doubting until you see proof'], ['spontaneous', 'done on impulse, without planning'], ['substantial', 'large in size, amount or importance'],
+      ['tenacious', 'holding on firmly; not giving up'], ['tranquil', 'calm and quiet'], ['trivial', 'not important'], ['undermine', 'to weaken something gradually'],
+      ['versatile', 'able to do many different things well'], ['vindicate', 'to prove someone was right'], ['volatile', 'likely to change suddenly'], ['wary', 'cautious about possible danger'],
+      ['quandary', 'a state of not knowing what to do'], ['anecdote', 'a short, interesting story about a real event'], ['belligerent', 'eager to fight or argue'], ['cunning', 'clever at tricking others'],
+      ['deter', 'to discourage someone from doing something'], ['euphoria', 'a feeling of intense happiness'], ['futile', 'having no chance of working'], ['inquisitive', 'eager to ask questions and learn'], ['meander', 'to wander slowly with no set path']],
+  9: [['acquiesce', 'to accept or agree without protest'], ['aesthetic', 'about beauty or artistic taste'], ['alleviate', 'to make something less severe'], ['antithesis', 'the direct opposite'],
+      ['audacious', 'boldly daring'], ['capricious', 'changing mood or mind suddenly'], ['catalyst', 'something that sparks change'], ['circumvent', 'to find a way around an obstacle'],
+      ['cognizant', 'aware or informed'], ['conundrum', 'a confusing, difficult problem'], ['corroborate', 'to confirm with more evidence'], ['dichotomy', 'a split into two opposite parts'],
+      ['disparate', 'very different from each other'], ['ephemeral', 'lasting a very short time'], ['equanimity', 'calmness under stress'], ['exacerbate', 'to make a problem worse'],
+      ['fastidious', 'very attentive to detail and accuracy'], ['fortuitous', 'happening by lucky chance'], ['gratuitous', 'unnecessary or uncalled for'], ['hubris', 'excessive pride or self-confidence'],
+      ['idiosyncrasy', 'a habit or trait unique to someone'], ['impetuous', 'acting quickly without thinking'], ['incongruous', 'out of place; not fitting in'], ['indefatigable', 'never seeming to get tired'],
+      ['juxtapose', 'to place side by side to compare'], ['laconic', 'using very few words'], ['lucid', 'clear and easy to understand'], ['magnanimous', 'generous and forgiving'],
+      ['mitigate', 'to make less harmful or serious'], ['nonchalant', 'calm and casually unconcerned'], ['obfuscate', 'to make something unclear on purpose'], ['paradigm', 'a typical model or pattern'],
+      ['paradox', 'a statement that seems to contradict itself'], ['pensive', 'deep in serious thought'], ['perfunctory', 'done quickly, without care'], ['ambivalent', 'having mixed feelings'],
+      ['proclivity', 'a natural tendency'], ['quintessential', 'the most perfect example of something'], ['rhetoric', 'language used to persuade'], ['sagacious', 'wise and showing good judgment'],
+      ['serendipity', 'finding good things by chance'], ['superfluous', 'more than needed; extra'], ['tenuous', 'very weak or slight'], ['ubiquitous', 'found everywhere'],
+      ['unprecedented', 'never done or known before'], ['vacillate', 'to keep changing your mind'], ['venerate', 'to respect deeply'], ['verbose', 'using more words than needed'],
+      ['vicarious', 'experienced through someone else'], ['zenith', 'the highest point'], ['cacophony', 'a harsh mix of loud sounds'], ['resolute', 'firmly determined'], ['insidious', 'harmful in a sneaky, gradual way']],
+  11: [['abstruse', 'hard to understand'], ['acrimonious', 'angry and bitter'], ['anachronism', 'something out of its proper time'], ['anomaly', 'something that does not fit the usual pattern'],
+      ['apathy', 'lack of interest or concern'], ['assiduous', 'showing great care and persistence'], ['bolster', 'to support or strengthen'], ['cajole', 'to persuade by flattery'],
+      ['castigate', 'to criticize harshly'], ['censure', 'strong, formal disapproval'], ['chicanery', 'trickery used to deceive'], ['cogent', 'clear, logical and convincing'],
+      ['complicit', 'involved with others in wrongdoing'], ['conflagration', 'a large, destructive fire'], ['credulous', 'too ready to believe things'], ['deleterious', 'causing harm'],
+      ['didactic', 'meant to teach, often in a preachy way'], ['diffident', 'shy and lacking confidence'], ['egregious', 'shockingly bad'], ['enervate', 'to drain of energy'],
+      ['equivocate', 'to speak vaguely to avoid committing'], ['erudite', 'showing great knowledge'], ['esoteric', 'understood by only a few'], ['expedient', 'convenient, but maybe not right'],
+      ['fallacious', 'based on a mistaken belief'], ['garrulous', 'overly talkative'], ['iconoclast', 'someone who challenges established beliefs'], ['ignominious', 'deserving public shame'],
+      ['inexorable', 'impossible to stop'], ['insipid', 'lacking flavor or interest'], ['intransigent', 'refusing to change your views'], ['loquacious', 'very talkative'],
+      ['malleable', 'easily shaped or influenced'], ['mendacious', 'not telling the truth'], ['obdurate', 'stubbornly refusing to change'], ['obsequious', 'too eager to please'],
+      ['ostentatious', 'showy; designed to impress'], ['pedantic', 'overly focused on small rules'], ['perfidious', 'deceitful and untrustworthy'], ['phlegmatic', 'calm and unemotional'],
+      ['precocious', 'advanced for your age'], ['prosaic', 'ordinary and unimaginative'], ['quixotic', 'idealistic but impractical'], ['recalcitrant', 'stubbornly uncooperative'],
+      ['reticent', 'not revealing your thoughts'], ['sanguine', 'hopeful, even in a hard situation'], ['soporific', 'causing sleepiness'], ['spurious', 'false or fake'],
+      ['truculent', 'eager to argue or fight'], ['vociferous', 'loud and forceful'], ['verisimilitude', 'the appearance of being true or real'], ['pernicious', 'harmful in a subtle way'], ['perspicacious', 'quick to notice and understand']],
+  6: [['adapt', 'to change to fit a new situation'], ['anticipate', 'to expect something before it happens'], ['boisterous', 'noisy and full of energy'], ['bewildered', 'very confused'],
+      ['cherish', 'to love and care for something'], ['collaborate', 'to work together with others'], ['compassion', 'caring about others who are suffering'], ['confident', 'sure of yourself'],
+      ['consequence', 'the result of an action'], ['contrast', 'a clear difference between things'], ['cooperate', 'to work together toward a goal'], ['dedicated', 'devoted to a task or purpose'],
+      ['dependable', 'able to be trusted'], ['dilemma', 'a hard choice between two options'], ['distract', 'to pull attention away'], ['elegant', 'graceful and stylish'],
+      ['emerge', 'to come out into view'], ['endure', 'to keep going through something hard'], ['exaggerate', 'to make something sound bigger than it is'], ['fascinate', 'to strongly attract interest'],
+      ['flexible', 'able to bend or change easily'], ['glimpse', 'a quick look'], ['hazard', 'a danger or risk'], ['illuminate', 'to light up or make clear'],
+      ['impulsive', 'acting without thinking first'], ['independent', 'able to do things on your own'], ['inspire', 'to fill someone with the urge to do something'], ['investigate', 'to look into carefully to find facts'],
+      ['majestic', 'grand and impressive'], ['migrate', 'to move from one region to another'], ['negotiate', 'to talk to reach an agreement'], ['observant', 'quick to notice things'],
+      ['opponent', 'someone you compete against'], ['outrageous', 'shocking or wildly unusual'], ['plummet', 'to fall straight down quickly'], ['predict', 'to say what will happen'],
+      ['prosper', 'to succeed and do well'], ['radiant', 'shining brightly; glowing'], ['recommend', 'to suggest as good'], ['restless', 'unable to stay still or relax'],
+      ['scrumptious', 'delicious'], ['sincere', 'honest and genuine'], ['solitary', 'alone; on your own'], ['stubborn', 'refusing to change your mind'],
+      ['summit', 'the top of a mountain'], ['thrive', 'to grow strong and healthy'], ['transform', 'to change completely'], ['triumph', 'a great victory'],
+      ['ultimate', 'the greatest or final'], ['vibrant', 'full of energy and color'], ['vigilant', 'watchful for danger'], ['whimsical', 'playful and fanciful'],
+      ['witty', 'clever and funny']],
+  8: [['abolish', 'to officially end something'], ['accommodate', 'to make room for or adjust to'], ['adversity', 'hard times or difficulty'], ['advocate', 'to speak up in support of'],
+      ['allocate', 'to set aside for a purpose'], ['anonymous', 'with a name that is not known'], ['articulate', 'able to express ideas clearly'], ['assert', 'to state firmly'],
+      ['authentic', 'real and genuine'], ['bias', 'an unfair preference for or against'], ['chronological', 'in order of time'], ['coincidence', 'things happening together by chance'],
+      ['compel', 'to force someone to act'], ['comprehensive', 'covering everything'], ['concise', 'brief but complete'], ['contemplate', 'to think deeply about'],
+      ['controversy', 'a public disagreement'], ['credible', 'believable and trustworthy'], ['deduce', 'to figure out from evidence'], ['dilapidated', 'falling apart from age or neglect'],
+      ['diverse', 'made up of many different kinds'], ['dominant', 'most powerful or influential'], ['emphasize', 'to give special importance to'], ['enhance', 'to make better'],
+      ['exasperate', 'to annoy greatly'], ['exemplary', 'a perfect example to follow'], ['fluctuate', 'to rise and fall irregularly'], ['formidable', 'impressive and a little scary'],
+      ['hinder', 'to slow down or get in the way'], ['immerse', 'to become completely involved'], ['implication', 'something suggested but not said'], ['incentive', 'a reason that motivates you'],
+      ['indifferent', 'not caring either way'], ['infer', 'to conclude from clues'], ['intimidate', 'to frighten into doing something'], ['irrelevant', 'not connected to the topic'],
+      ['lucrative', 'making a lot of money'], ['mediocre', 'only okay; not very good'], ['mundane', 'ordinary and dull'], ['nostalgia', 'fondness for the past'],
+      ['perceive', 'to notice or understand'], ['perspective', 'a point of view'], ['preliminary', 'coming before the main part'], ['procrastinate', 'to put off doing something'],
+      ['profound', 'deep and meaningful'], ['redundant', 'repeated or no longer needed'], ['rigorous', 'very thorough and demanding'], ['sentiment', 'a feeling or opinion'],
+      ['stamina', 'energy to keep going'], ['tangible', 'able to be touched; real'], ['unanimous', 'agreed to by everyone'], ['validate', 'to confirm as true or worthwhile'],
+      ['vulnerable', 'easily hurt or attacked']],
+  10: [['abate', 'to become less intense'], ['aberration', 'a departure from what is normal'], ['admonish', 'to warn or scold firmly'], ['affable', 'friendly and easy to talk to'],
+      ['alacrity', 'cheerful eagerness'], ['amalgamate', 'to combine into one'], ['ameliorate', 'to make something better'], ['anathema', 'something strongly disliked'],
+      ['appease', 'to calm someone by giving in'], ['arbitrary', 'based on chance, not reason'], ['ardent', 'passionate and enthusiastic'], ['astute', 'sharp at noticing and judging'],
+      ['augment', 'to make larger'], ['banal', 'boring because it is so common'], ['brevity', 'shortness; using few words'], ['clandestine', 'done in secret'],
+      ['coerce', 'to force by threats'], ['condone', 'to accept or allow wrongdoing'], ['connoisseur', 'an expert judge of taste'], ['convoluted', 'overly complicated'],
+      ['cursory', 'quick and not thorough'], ['debilitate', 'to make weak'], ['decorum', 'proper, polite behavior'], ['demagogue', 'a leader who stirs up emotions'],
+      ['deride', 'to mock'], ['digress', 'to stray from the main topic'], ['dogmatic', 'insisting your opinions are absolutely true'], ['eclectic', 'drawn from many sources'],
+      ['elucidate', 'to make clear by explaining'], ['emulate', 'to imitate someone you admire'], ['enigma', 'a mystery'], ['epitome', 'a perfect example'],
+      ['fervent', 'intensely passionate'], ['frivolous', 'not serious; silly'], ['hackneyed', 'overused and unoriginal'], ['harbinger', 'a sign of something to come'],
+      ['heresy', 'a belief against accepted views'], ['impeccable', 'flawless'], ['inane', 'silly and pointless'], ['innocuous', 'harmless'],
+      ['languid', 'slow and relaxed, lacking energy'], ['maverick', 'an independent-minded person'], ['myriad', 'a countless number'], ['nefarious', 'wicked'],
+      ['obstinate', 'stubbornly refusing to change'], ['ominous', 'suggesting something bad will happen'], ['placate', 'to calm or soothe'], ['precarious', 'unstable and risky'],
+      ['reprehensible', 'deserving blame'], ['scrupulous', 'very careful to do things right'], ['stoic', 'enduring hardship without complaint'], ['tirade', 'a long, angry speech'],
+      ['transient', 'lasting only a short time']],
+  12: [['abnegation', 'giving up something you want'], ['acerbic', 'sharp and harsh in tone'], ['adumbrate', 'to outline or hint at'], ['anodyne', 'bland; meant not to offend'],
+      ['antediluvian', 'extremely old-fashioned'], ['apocryphal', 'of doubtful truth'], ['approbation', 'approval or praise'], ['avarice', 'extreme greed'],
+      ['bellicose', 'eager to fight'], ['bombastic', 'high-sounding but empty'], ['calumny', 'a false statement meant to harm'], ['canard', 'a false rumor'],
+      ['chimerical', 'wildly unrealistic'], ['circumlocution', 'using many words to avoid the point'], ['contumacious', 'stubbornly disobedient'], ['desultory', 'lacking a plan or purpose'],
+      ['diatribe', 'a bitter, angry attack in words'], ['ebullient', 'cheerful and full of energy'], ['efficacious', 'effective at producing results'], ['encomium', 'high praise'],
+      ['enmity', 'deep hostility'], ['evanescent', 'quickly fading away'], ['excoriate', 'to criticize very harshly'], ['fatuous', 'silly and pointless'],
+      ['fecund', 'very fertile or productive'], ['grandiloquent', 'pompous in speech'], ['hegemony', 'dominance of one group over others'], ['impecunious', 'having little money'],
+      ['inchoate', 'just beginning; not fully formed'], ['insouciant', 'carefree and unconcerned'], ['intrepid', 'fearless'], ['inveterate', 'long-established and unlikely to change'],
+      ['lachrymose', 'tearful'], ['legerdemain', 'skillful trickery'], ['limpid', 'perfectly clear'], ['mellifluous', 'sweet and smooth to hear'],
+      ['misanthrope', 'a person who dislikes people'], ['munificent', 'very generous'], ['nascent', 'just starting to develop'], ['obstreperous', 'noisy and hard to control'],
+      ['opprobrium', 'harsh public criticism'], ['panacea', 'a cure for everything'], ['parsimonious', 'extremely unwilling to spend'], ['pellucid', 'very clear and easy to understand'],
+      ['pusillanimous', 'lacking courage'], ['recondite', 'little known; obscure'], ['sycophant', 'someone who flatters to gain favor'], ['temerity', 'reckless boldness'],
+      ['torpor', 'sluggish inactivity'], ['turpitude', 'wickedness'], ['vituperative', 'bitter and abusive in speech'], ['welter', 'a confused mass'],
+      ['zeitgeist', 'the spirit of a particular time']]
+};
+function wordFor(kid, satKey) {
+  const lvl = WHO[kid] && WHO[kid].words;
+  if (!lvl) return null;
+  const list = WORD_BANDS[Math.min(12, Math.max(5, Math.round(lvl)))];   // one list per Word grade, 5 through 12
+  // count weekends from July 1, the day Word grade goes up: week 0 to 52 always fits a 53-word list, so no word repeats
+  const sat = fromIso(satKey);
+  const start = new Date(sat.getMonth() >= 6 ? sat.getFullYear() : sat.getFullYear() - 1, 6, 1);
+  const week = Math.floor((sat - start) / 604800000);
+  return list[Math.min(week, list.length - 1)];
+}
+function openWord(kid, w) {
+  markTouch();
+  $('#sheetTitle').textContent = w[0];
+  $('#sheetList').replaceChildren(
+    el('div', { class: 'row', style: css(kid) }, el('span', { class: 'sw' }), el('span', {}, w[1])),
+    el('div', { class: 'empty' }, `${nameOf(kid)}'s word of the weekend`));
+  $('#overlay').hidden = false;
+  $('#closeSheet').focus();
+}
+
+/* ---------- Focus: tap a name to dim everyone else's events; the Family chip dims Family events ---------- */
+let focus = null, dimFamily = false;
+const FOCUS_RESET_MS = 60000;   // back to showing everything after a minute untouched
+function toggleFocus(id) {
+  markTouch();
+  if (id === 'family') dimFamily = !dimFamily;
+  else focus = focus === id ? null : id;
+  applyFocus();
+}
+function applyFocus() {
+  const dim = 'opacity: .2; z-index: 0 !important;';
+  let rules = '';
+  if (focus) rules += `.blk:not([data-who="${focus}"]):not([data-who="family"]), .adp:not([data-who="${focus}"]):not([data-who="family"]) { ${dim} }\n`;
+  if (dimFamily) rules += `.blk[data-who="family"], .adp[data-who="family"] { ${dim} }\n`;
+  let st = $('#focusStyle');
+  if (!st) { st = el('style', { id: 'focusStyle' }); document.head.append(st); }
+  st.textContent = rules;
+  document.querySelectorAll('.nchip').forEach(b => {
+    const who = b.dataset.who;
+    b.setAttribute('aria-pressed', String(who === 'family' ? dimFamily : who === focus));
+    // a chip fades exactly when its events on the calendar fade
+    b.classList.toggle('off', who === 'family' ? dimFamily : !!focus && who !== focus);
+  });
+}
 
 /* ---------- Special-day banner: birthdays today, plus rows in the Occasions tab ---------- */
 function renderBanner() {
@@ -741,6 +1094,7 @@ function renderBanner() {
   if (!items.length) { b.hidden = true; return; }
   const first = items[0];
   b.style.setProperty('--c', first.color);
+  b.style.color = '#fff';
   b.replaceChildren(el('span', { html: first.icon, style: 'flex:none;display:flex' }),
     el('span', {}, items.map(i => i.text).join('  ·  ')));
   b.hidden = false;
@@ -797,7 +1151,7 @@ function openDay(d) {
   const list = [...(dayEvents[iso(d)] || [])].sort((a, b) => (a.start ? 1 : 0) - (b.start ? 1 : 0) || (a.start || '').localeCompare(b.start || ''));
   const isToday = iso(d) === iso(new Date());
   $('#sheetTitle').textContent = `${isToday ? 'Today, ' : ''}${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}`;
-  $('#sheetList').replaceChildren(...(list.length ? list.map(e => el('div', { class: 'row', style: `--c:${colorOf(e.who)}` },
+  $('#sheetList').replaceChildren(...(list.length ? list.map(e => el('div', { class: 'row', style: css(e.who) },
       el('span', { class: 'sw' }),
       el('span', { class: 't' }, e.start ? `${fmtTime(e.start, true)} – ${fmtTime(e.end, true)}` : 'All day'),
       el('span', {}, e.title),
@@ -944,7 +1298,10 @@ $('#setupForm').addEventListener('submit', async e => {
 
 /* ---------- Draw everything ---------- */
 function renderAll() {
-  $('#legend').replaceChildren(...PEOPLE.map(p => el('span', { style: `--c:${p.color}` }, el('i'), p.name)));
+  $('#legend').replaceChildren(...PEOPLE.map(p => el('button', { type: 'button', class: 'nchip', style: css(p.id), 'data-who': p.id, 'aria-pressed': 'false',
+    'aria-label': p.id === 'family' ? 'Dim or show Family events' : `Show only ${p.name}'s events`, onclick: () => toggleFocus(p.id) }, p.name)));
+  applyFocus();
+  renderKids();
   renderTodos();
   renderBanner();      // before the calendar, so the calendar sizes itself to the space left
   renderCalendar();
