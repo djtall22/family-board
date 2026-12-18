@@ -325,7 +325,10 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .row .who { margin-left: auto; flex: none; font-size: 22px; font-weight: 700; color: var(--c); }
 .empty { font-size: 28px; color: var(--muted); }
 /* ---------- Phone version ---------- */
-body.phone { overflow: auto; height: auto; min-height: 100%; }
+html.phone, body.phone { overflow: visible; height: auto; min-height: 100%; }
+.ph-sync { margin: -6px 2px 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.ph-sync.off { color: #C42B2B; }
+:root[data-theme="dark"] .ph-sync.off { color: #FF8A80; }
 body.phone #stage { display: none; }
 #phone { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 84px); font-size: 18px; }
 .ph-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 2px 12px; }
@@ -337,6 +340,7 @@ body.phone #stage { display: none; }
 .ph-wx > span { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .ph-wx .pop svg { width: 10px; height: 10px; }
 .ph-body { display: flex; flex-direction: column; gap: 12px; }
+.ph-shoplist { display: flex; flex-direction: column; gap: 12px; }
 .ph-add { display: flex; gap: 8px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0 8px; }
 .ph-input { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; font-size: 18px; padding: 13px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
 .ph-input:focus { outline: none; border-color: var(--navy-text); }
@@ -557,7 +561,8 @@ async function api(action, extra = {}) {
 /* ---------- State (filled from the helper; last copy kept for offline starts) ---------- */
 let PEOPLE = [], WHO = {}, KIDS = [];
 let events = [], todos = [], shop = [], lunch = {}, meals = {}, menus = {}, occasions = [];
-let localVer = 0, pending = 0, lastOk = 0, refreshTimer = 0;
+let localVer = 0, lastOk = 0, refreshTimer = 0;
+let outbox = load('fb.outbox', []), flushing = false, retryTimer = 0, retryMs = 3000, offline = false;
 
 function applyData(d) {
   PEOPLE = (d.people || []).filter(p => p.id);
@@ -587,33 +592,94 @@ const nameOf = id => (WHO[id] || WHO.family || FAMILY).name;
 async function refresh() {
   clearTimeout(refreshTimer);
   if (!cfg.key) return;
-  if (pending || isTyping()) { scheduleRefresh(3000); return; }
+  if (flushing || isTyping()) { scheduleRefresh(3000); return; }
   const ver = localVer;
   try {
     const d = await api('data');
-    if (ver !== localVer || pending) { scheduleRefresh(1500); return; } // a change happened mid-fetch; fetch again
+    if (ver !== localVer || flushing) { scheduleRefresh(1500); return; } // a change happened mid-fetch; fetch again
     applyData(d);
+    outbox.forEach(replay);   // changes still waiting to send stay on screen
     save('fb.cache', d);
-    lastOk = Date.now();
-    setStatus('');
+    lastOk = Date.now(); offline = false;
+    syncStatus();
     renderAll();
   } catch (e) {
     if (e.helper && /not allowed/.test(e.message)) { showSetup('That key is no longer accepted. Enter this device\'s key again.'); return; }
-    setStatus(lastOk ? 'Offline · showing saved info' : 'Can\'t reach the helper');
+    offline = true; syncStatus();
   }
-  scheduleRefresh(POLL_MS);
+  scheduleRefresh(offline ? 15000 : POLL_MS);   // no signal: check again sooner
 }
 function scheduleRefresh(ms) { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, ms); }
 function isTyping() { const a = document.activeElement; return a && a.tagName === 'INPUT' && !$('#setup').contains(a); }
-function setStatus(msg) { const s = $('#status'); s.textContent = msg; s.hidden = !msg; }
+function setStatus(msg) { const s = $('#status'); s.textContent = msg; s.hidden = !msg; const p = $('#phSync'); if (p) { p.textContent = msg; p.hidden = !msg; p.classList.toggle('off', offline); } }
+function syncStatusText() {
+  const n = outbox.length, waiting = n ? ` · ${n} change${n > 1 ? 's' : ''} waiting to save` : '';
+  if (offline) return (lastOk ? 'Offline · showing saved info' : 'Can\'t reach the helper') + waiting;
+  return n ? `Saving ${n} change${n > 1 ? 's' : ''}…` : '';
+}
+function syncStatus() { setStatus(syncStatusText()); }
 
 /* Every change shows on screen at once, then goes to the helper. */
+/* Each change is saved on this device first (so a weak signal or closing the app can't lose it),
+   then sent to the helper one at a time, in order, retrying until it gets through.
+   Adding the same item twice is harmless: the helper skips an id it already has. */
 function send(action, payload) {
-  localVer++; pending++;
-  api(action, payload)
-    .catch(() => { showToast('Couldn\'t save that. Check the Wi-Fi.', false); })
-    .finally(() => { pending--; scheduleRefresh(1500); });
+  localVer++;
+  outbox.push({ action, payload }); save('fb.outbox', outbox);
+  syncStatus(); flush();
 }
+async function flush() {
+  if (flushing || !cfg.key || !outbox.length) return;
+  clearTimeout(retryTimer);
+  flushing = true;
+  while (outbox.length) {
+    const op = outbox[0];
+    try {
+      await api(op.action, op.payload);
+      offline = false;
+    } catch (e) {
+      if (!e.helper) {                       // no connection: keep it and try again soon
+        flushing = false; offline = true; syncStatus();
+        retryTimer = setTimeout(flush, retryMs); retryMs = Math.min(retryMs * 2, 60000);
+        return;
+      }
+      if (/not allowed/.test(e.message)) { flushing = false; syncStatus(); showSetup('That key is no longer accepted. Enter this device\'s key again.'); return; }
+      // the helper refused this one change (say, an item already removed on another screen): skip it
+    }
+    outbox.shift(); save('fb.outbox', outbox); localVer++; retryMs = 3000;
+    const c = load('fb.cache', null); if (c) save('fb.cache', replayInto(c, op));   // saved copy now includes it
+    syncStatus();
+  }
+  flushing = false; syncStatus(); scheduleRefresh(1500);
+}
+/* Re-applies a waiting change on top of fresh data from the helper. */
+function replay(op) {
+  const st = replayInto({ shop, todos, lunch, meals }, op);
+  shop = st.shop; todos = st.todos; lunch = st.lunch; meals = st.meals;
+}
+function replayInto(st, { action, payload: r }) {
+  let { shop, todos, lunch, meals } = st;
+  shop = shop || []; todos = todos || []; lunch = lunch || {}; meals = meals || {};
+  const upd = (list, fields) => { const x = list.find(i => i.id === r.id); if (x) fields.forEach(f => { if (r[f] !== undefined) x[f] = r[f]; }); };
+  switch (action) {
+    case 'shop.add': if (!shop.some(i => i.id === r.id)) shop.push({ ...r }); break;
+    case 'shop.update': upd(shop, ['text', 'done']); break;
+    case 'shop.delete': shop = shop.filter(i => i.id !== r.id); break;
+    case 'shop.clearDone': shop = shop.filter(i => !i.done); break;
+    case 'todo.add': if (!todos.some(i => i.id === r.id)) todos.push({ ...r }); break;
+    case 'todo.update': upd(todos, ['text', 'due', 'done', 'who']); break;
+    case 'todo.delete': todos = todos.filter(i => i.id !== r.id); break;
+    case 'lunch.set': (lunch[r.date] = lunch[r.date] || {})[r.kid] = r.pick; break;
+    case 'meal.set': {
+      const m = meals[r.date] = meals[r.date] || {};
+      if (r.breakfast !== undefined) m.Breakfast = r.breakfast;
+      if (r.dinner !== undefined) m.Dinner = r.dinner;
+      break;
+    }
+  }
+  return Object.assign(st, { shop, todos, lunch, meals });
+}
+addEventListener('online', () => { retryMs = 3000; flush(); });
 
 /* ---------- Shared pieces ---------- */
 function taskRow(t, onToggle, onDelete) {
@@ -1393,6 +1459,7 @@ const PH_TABS = [['shop', 'Shopping', '<path d="M3 4h2.4l2.2 10.2A2 2 0 0 0 9.6 
 
 function phoneInit() {
   document.body.classList.add('phone');
+  document.documentElement.classList.add('phone');
   phoneDark.addEventListener('change', phoneTheme);
   phoneTheme();
   document.body.append(el('div', { id: 'phone' }), $('#setup'), $('#toast'));
@@ -1406,7 +1473,15 @@ function phoneGo(tab) { phoneTab = tab; save('fb.phoneTab', tab); phoneSheet = n
 
 function renderPhone() {
   if (!$('#phone')) return;
-  if (isTyping() && !phoneSheet) return;   // don't redraw under someone's thumb; the next refresh catches up
+  const typing = isTyping() && !phoneSheet;
+  if (typing && phoneTab === 'shop' && document.activeElement.closest('.ph-add') && $('#phShopList')) {
+    $('#phShopList').replaceChildren(...phoneShopLists());   // keep the box and keyboard; just refresh the list
+    const badge = $('.ph-tab i'), n = shop.filter(x => !x.done).length;
+    if (badge) badge.textContent = n;
+    syncStatus();
+    return;
+  }
+  if (typing) return;   // don't redraw under someone's thumb; the next refresh catches up
   const now = new Date();
   const d0 = wxFresh() && wx.daily[iso(now)];
   const head = el('header', { class: 'ph-head' },
@@ -1421,7 +1496,10 @@ function renderPhone() {
     el('button', { type: 'button', class: 'ph-tab' + (id === phoneTab ? ' on' : ''), onclick: () => phoneGo(id) },
       el('span', { html: `<svg viewBox="0 0 24 26" aria-hidden="true">${icon}</svg>` }), label,
       id === 'shop' && shop.some(s => !s.done) ? el('i', {}, String(shop.filter(s => !s.done).length)) : null)));
-  $('#phone').replaceChildren(head, body, bar, phoneSheet ? phoneSheet() : '');
+  const msg = syncStatusText();
+  const sync = el('div', { class: 'ph-sync' + (offline ? ' off' : ''), id: 'phSync' }, msg);
+  sync.hidden = !msg;
+  $('#phone').replaceChildren(head, sync, body, bar, phoneSheet ? phoneSheet() : '');
 }
 
 /* Shopping: type and press return to add several items in a row */
@@ -1483,10 +1561,13 @@ function phoneShop() {
   const inp = el('input', { type: 'text', class: 'ph-input', placeholder: 'Add an item', enterkeyhint: 'done', maxlength: '200', 'aria-label': 'Add an item' });
   const form = el('form', { class: 'ph-add', onsubmit: e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; addShop(v); inp.focus(); } },
     inp, el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'));
+  return [form, el('div', { id: 'phShopList', class: 'ph-shoplist' }, ...phoneShopLists())];
+}
+function phoneShopLists() {
   const toBuy = shop.filter(s => !s.done), got = shop.filter(s => s.done);
   const grouped = list => byAisle(list).map(([name, items]) =>
     el('section', { class: 'ph-aisle' }, el('h4', {}, name), el('ul', { class: 'ph-list' }, items.map(phoneShopRow))));
-  return [form,
+  return [
     ...(toBuy.length ? grouped(toBuy) : [el('ul', { class: 'ph-list' }, el('li', { class: 'ph-empty' }, 'Nothing to buy'))]),
     got.length ? el('div', { class: 'ph-sub' }, el('span', {}, `In the cart (${got.length})`),
       el('button', { type: 'button', class: 'ph-link', onclick: () => $('#clearShop').click() }, 'Clear checked')) : null,
@@ -1604,7 +1685,7 @@ function renderAll() {
   renderShop();
 }
 setInterval(() => { renderBanner(); renderCalendar(); }, 60000);   // moves the now-line, rolls over at midnight
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { retryMs = 3000; flush(); refresh(); } });
 
 function fit() {
   const s = Math.min(innerWidth / 864, innerHeight / 1536);
@@ -1617,10 +1698,11 @@ fit();
 showToast(null);
 setLocked(load('famcal.locked', false));
 const cached = load('fb.cache', null);
-if (cached) applyData(cached);
+if (cached) { applyData(cached); outbox.forEach(replay); }
 renderAll();
+syncStatus();
 if (!cfg.key || location.hash === '#setup') showSetup();
-else refresh();
+else { flush(); refresh(); }
 </script>
 </body>
 </html>
