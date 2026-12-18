@@ -324,6 +324,86 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .row .t { flex: none; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 230px; }
 .row .who { margin-left: auto; flex: none; font-size: 22px; font-weight: 700; color: var(--c); }
 .empty { font-size: 28px; color: var(--muted); }
+/* ---------- Phone version ---------- */
+body.phone { overflow: auto; height: auto; min-height: 100%; }
+body.phone #stage { display: none; }
+#phone { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 84px); font-size: 18px; }
+.ph-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 2px 12px; }
+.ph-head h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 26px; }
+.ph-date { font-size: 15px; color: var(--muted); font-weight: 700; }
+.ph-wx { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 4px; justify-items: end; }
+.ph-wx svg { width: 30px; height: 30px; }
+.ph-wx b { font-family: var(--font-display); font-weight: 800; font-size: 28px; }
+.ph-wx > span { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.ph-wx .pop svg { width: 10px; height: 10px; }
+.ph-body { display: flex; flex-direction: column; gap: 12px; }
+.ph-add { display: flex; gap: 8px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0 8px; }
+.ph-input { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; font-size: 18px; padding: 13px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
+.ph-input:focus { outline: none; border-color: var(--navy-text); }
+.ph-addbtn { flex: none; border: 0; border-radius: 14px; padding: 0 20px; background: var(--navy); color: #fff; font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; min-height: 50px; }
+.ph-big { border: 2px dashed var(--btn-line); border-radius: 14px; background: none; color: var(--navy-text); font: inherit; font-weight: 800; font-size: 18px; padding: 14px; cursor: pointer; }
+.ph-list { list-style: none; margin: 0; padding: 4px 0; background: var(--card); border-radius: 16px; box-shadow: 0 1px 2px var(--shadow); }
+.ph-item { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.ph-item:last-child { border-bottom: 0; }
+.ph-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: none; border: 0; padding: 14px 14px; text-align: left; font: inherit; font-size: 19px; color: var(--ink); cursor: pointer; }
+.ph-tick .box { width: 28px; height: 28px; }
+.ph-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.ph-item.done .ph-text { text-decoration: line-through; color: var(--muted); }
+.ph-item .del { padding: 10px 16px; font-size: 30px; }
+.ph-empty { padding: 16px; color: var(--muted); }
+.ph-sub { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0; font-weight: 700; color: var(--muted); font-size: 15px; }
+.ph-link { border: 0; background: none; color: var(--navy-text); font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; padding: 6px; }
+.ph-person { display: flex; flex-direction: column; gap: 6px; }
+.ph-phead { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
+.ph-phead .nchip { font-family: var(--font-display); font-weight: 800; font-size: 20px; padding: 3px 9px; cursor: default; }
+.ph-phead .ph-link { margin-left: auto; }
+.ph-person .box { border-color: var(--c); }
+.ph-item.done .box { background: var(--c); }
+:root[data-theme="dark"] .ph-item.shop.done .box { background: color-mix(in srgb, var(--c) 55%, white); }
+:root[data-theme="dark"] .ph-item.shop.done .box path { stroke: #0E1420; }
+.ph-day { display: flex; flex-direction: column; gap: 8px; background: var(--card); border-radius: 16px; padding: 12px 12px 14px; box-shadow: 0 1px 2px var(--shadow); }
+.ph-day h3 { margin: 0 2px; font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+.ph-lunch { display: flex; flex-direction: column; gap: 6px; }
+.ph-lunch .nchip { align-self: flex-start; font-family: var(--font-display); font-weight: 800; font-size: 17px; padding: 2px 8px; cursor: default; }
+.ph-segs { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; }
+.ph-seg { border: 2px solid var(--btn-line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 10px 6px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-seg.on { background: var(--c); border-color: var(--c); color: #fff; }
+.ph-seg.on.none { background: var(--off-bg); border-color: var(--btn-line); color: var(--ink); }
+:root[data-theme="dark"] .ph-seg.on:not(.none) { box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+.ph-meal { display: grid; grid-template-columns: 86px 1fr; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+.ph-meal .ph-input { padding: 10px 12px; font-size: 17px; }
+.ph-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--line); padding: 6px 6px calc(env(safe-area-inset-bottom) + 6px); }
+.ph-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 4px; cursor: pointer; }
+.ph-tab svg { width: 26px; height: 26px; }
+.ph-tab { border-radius: 14px; border: 2px solid transparent; }
+.ph-tab.on { color: var(--navy-text); border-color: var(--navy-text); background: color-mix(in srgb, var(--navy-text) 12%, transparent); }
+.ph-aisle { display: flex; flex-direction: column; gap: 6px; }
+.ph-aisle h4 { margin: 4px 4px 0; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ph-date { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ph-theme { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--btn-line); background: none; color: var(--muted); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.ph-theme svg { width: 13px; height: 13px; }
+.ph-tab i { position: absolute; top: 0; left: calc(50% + 8px); font-style: normal; background: var(--late); color: #fff; font-size: 12px; border-radius: 999px; padding: 1px 6px; }
+.ph-sheet-wrap { position: fixed; inset: 0; z-index: 20; background: rgba(10,14,20,.5); display: flex; align-items: flex-end; }
+.ph-sheet { width: 100%; box-sizing: border-box; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; gap: 14px; }
+.ph-sheet h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; }
+.ph-who { display: flex; flex-wrap: wrap; gap: 8px; }
+.ph-who .nchip { font-size: 18px; padding: 7px 12px; }
+.ph-who .nchip.off { opacity: .35; text-decoration: none; }
+.ph-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 800; color: var(--muted); }
+.ph-chip { border: 2px solid var(--btn-line); background: none; color: var(--ink); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ph-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ph-date-in { flex: 1 1 140px; padding: 8px 10px; font-size: 16px; }
+.ph-row { display: flex; gap: 10px; }
+.ph-row > * { flex: 1; }
+.ph-ghost { border: 2px solid var(--btn-line); border-radius: 14px; background: none; color: var(--ink); font: inherit; font-weight: 800; font-size: 18px; min-height: 50px; cursor: pointer; }
+body.phone .toast { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 84px); max-width: calc(100vw - 28px); font-size: 16px; padding: 10px 10px 10px 18px; z-index: 30; }
+body.phone .toast button { font-size: 16px; padding: 8px 16px; }
+body.phone .setup { position: fixed; padding: 16px; }
+body.phone .setup-box { width: 100%; max-width: 520px; padding: 26px 20px; gap: 14px; }
+body.phone .setup-box h2 { font-size: 30px; }
+body.phone .setup-box p { font-size: 17px; }
+body.phone .setup-box input { font-size: 18px; padding: 12px 14px; }
+body.phone .setup-go { height: 60px; font-size: 24px; }
 </style>
 </head>
 <body>
@@ -586,8 +666,8 @@ function deleteTodo(id) {
   todos = todos.filter(x => x.id !== id); send('todo.delete', { id }); renderTodos();
   remember(`Removed “${copy.text}”`, () => { todos.push({ ...copy }); send('todo.add', copy); renderTodos(); });
 }
-function addTodo(who, text) {
-  const t = { id: 't' + uid(), who, text, due: null, done: false };
+function addTodo(who, text, due = null) {
+  const t = { id: 't' + uid(), who, text, due, done: false };
   todos.push(t); send('todo.add', t); renderTodos();
   remember(`Added “${text}”`, () => { todos = todos.filter(x => x.id !== t.id); send('todo.delete', { id: t.id }); renderTodos(); });
 }
@@ -613,6 +693,7 @@ function renderKids() {
   }));
 }
 function renderTodos() {
+  if (PHONE) { renderPhone(); return; }
   renderKids();
   applyFocus();
   KIDS.forEach(id => {
@@ -702,6 +783,7 @@ function setLunch(key, kid, pick) {
 }
 
 function renderCalendar() {
+  if (PHONE) { renderPhone(); return; }
   const start = startOfDay(new Date());
   dayEvents = {};
   events.forEach(e => (dayEvents[e.date] = dayEvents[e.date] || []).push(e));
@@ -1085,6 +1167,7 @@ function applyFocus() {
 
 /* ---------- Special-day banner: birthdays today, plus rows in the Occasions tab ---------- */
 function renderBanner() {
+  if (PHONE) return;
   const now = new Date(), key = iso(now), mins = now.getHours() * 60 + now.getMinutes();
   const items = [];
   events.filter(e => e.date === key && e.bday).forEach(e => items.push({ text: e.title, color: 'var(--bday)', icon: CAKE }));
@@ -1122,6 +1205,7 @@ function addShop(text) {
   remember(`Added “${text}”`, () => { shop = shop.filter(x => x.id !== s.id); send('shop.delete', { id: s.id }); renderShop(); });
 }
 function renderShop() {
+  if (PHONE) { renderPhone(); return; }
   const sorted = [...shop].sort((a, b) => a.done - b.done);
   $('#shopGrid').replaceChildren(...sorted.map(item => taskRow(item, () => toggleShop(item.id), () => deleteShop(item.id))));
   if (!$('#shopAdd input')) $('#shopAdd').replaceChildren(addControl('Add an item', text => { addShop(text); $('#shopAdd').replaceChildren(); renderShop(); }));
@@ -1296,8 +1380,220 @@ $('#setupForm').addEventListener('submit', async e => {
   }
 });
 
+/* ======================================================================
+   Phone version: the same page on a narrow screen (your iPhones) shows
+   big lists instead of the kitchen layout. Tabs: Shopping, To-dos, Lunch, Meals.
+   ====================================================================== */
+const PHONE = matchMedia('(max-width: 700px)').matches || /[?&]phone\b/.test(location.search);
+let phoneTab = load('fb.phoneTab', 'shop'), phoneSheet = null;
+const PH_TABS = [['shop', 'Shopping', '<path d="M3 4h2.4l2.2 10.2A2 2 0 0 0 9.6 16H18a2 2 0 0 0 1.9-1.5L21.6 8H7.1M9.5 20.5a1.5 1.5 0 1 0 0-.01M17.5 20.5a1.5 1.5 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+  ['todo', 'To-dos', '<path d="M4 6l2 2 3-3M4 13l2 2 3-3M4 20l2 2 3-3M12 7h8M12 14h8M12 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+  ['lunch', 'Lunch', '<path d="M8 7V5a4 4 0 0 1 8 0v2h3l1 15H4L5 7zm2 0h4V5a2 2 0 0 0-4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
+  ['meals', 'Meals', '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 3c-2 2-2 6 0 8v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
+
+function phoneInit() {
+  document.body.classList.add('phone');
+  phoneDark.addEventListener('change', phoneTheme);
+  phoneTheme();
+  document.body.append(el('div', { id: 'phone' }), $('#setup'), $('#toast'));
+  $('#setupTitle').textContent = 'Connect this phone';   // setup box and undo toast work outside the kitchen layout
+}
+const phoneDark = matchMedia('(prefers-color-scheme: dark)');
+let phoneMode = load('fb.phoneTheme', 'auto');   // auto follows the iPhone's own light/dark setting
+function phoneTheme() { document.documentElement.setAttribute('data-theme', phoneMode === 'auto' ? (phoneDark.matches ? 'dark' : 'light') : phoneMode); }
+function phoneThemeNext() { phoneMode = { auto: 'light', light: 'dark', dark: 'auto' }[phoneMode]; save('fb.phoneTheme', phoneMode); phoneTheme(); renderPhone(); }
+function phoneGo(tab) { phoneTab = tab; save('fb.phoneTab', tab); phoneSheet = null; renderPhone(); window.scrollTo(0, 0); }
+
+function renderPhone() {
+  if (!$('#phone')) return;
+  if (isTyping() && !phoneSheet) return;   // don't redraw under someone's thumb; the next refresh catches up
+  const now = new Date();
+  const d0 = wxFresh() && wx.daily[iso(now)];
+  const head = el('header', { class: 'ph-head' },
+    el('div', {}, el('h1', {}, 'Family Board'), el('div', { class: 'ph-date' }, `${WD[now.getDay()]}, ${MO[now.getMonth()].slice(0, 3)} ${now.getDate()}`,
+      el('button', { type: 'button', class: 'ph-theme', onclick: phoneThemeNext, 'aria-label': 'Light or dark mode', html: {
+        auto: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>Auto',
+        light: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Light',
+        dark: '<svg viewBox="0 0 16 16"><path d="M10.5 1.5a6.5 6.5 0 1 0 4 10.5 5.3 5.3 0 0 1-4-10.5z" fill="currentColor"/></svg>Dark' }[phoneMode] }))),
+    wxFresh() ? el('div', { class: 'ph-wx', html: `${wxIcon(wx.now.code, wx.now.isDay)}<b>${wx.now.t}°</b>` + (d0 ? `<span>${d0.hi}°/${d0.lo}° · ${popTag(d0.pop)}</span>` : '') }) : null);
+  const body = el('main', { class: 'ph-body' }, ({ shop: phoneShop, todo: phoneTodos, lunch: phoneLunch, meals: phoneMeals })[phoneTab]());
+  const bar = el('nav', { class: 'ph-tabs' }, PH_TABS.map(([id, label, icon]) =>
+    el('button', { type: 'button', class: 'ph-tab' + (id === phoneTab ? ' on' : ''), onclick: () => phoneGo(id) },
+      el('span', { html: `<svg viewBox="0 0 24 26" aria-hidden="true">${icon}</svg>` }), label,
+      id === 'shop' && shop.some(s => !s.done) ? el('i', {}, String(shop.filter(s => !s.done).length)) : null)));
+  $('#phone').replaceChildren(head, body, bar, phoneSheet ? phoneSheet() : '');
+}
+
+/* Shopping: type and press return to add several items in a row */
+/* ---------- Shopping aisles: items are grouped by where they are in the store ----------
+   Fresh sections first (fruit, vegetables, meat & seafood, dairy), then the middle aisles by theme.
+   An item goes to the section of its longest matching word ("peanut butter" beats "butter"). */
+const AISLES = [
+  ['Fruit', 'apple apricot avocado banana berry blackberry blueberry cantaloupe cherry clementine coconut cranberry fig fruit grape grapefruit kiwi lemon lime mandarin mango melon nectarine orange peach pear pineapple plum pomegranate raspberry strawberry tangerine watermelon'],
+  ['Vegetables', 'artichoke arugula asparagus basil beet bell pepper broccoli brussels sprout cabbage carrot cauliflower celery cilantro corn cucumber eggplant garlic ginger green bean herb jalapeno kale leek lettuce mushroom onion parsley pea potato radish romaine salad scallion shallot spinach sprout squash sweet potato tomato vegetable veggie zucchini|pepper'],
+  ['Meat & seafood', 'bacon beef chicken cod crab deli fish ground beef ground turkey ham hot dog lamb lobster meat meatball pepperoni pork prosciutto rotisserie salami salmon sausage scallop shrimp steak tilapia turkey'],
+  ['Dairy & eggs', 'almond milk butter cheddar cheese cottage cheese cream cream cheese creamer egg half and half milk mozzarella oat milk parmesan sour cream string cheese whipped cream yogurt'],
+  ['Bakery & bread', 'bagel baguette bread bun hamburger bun hot dog bun cake croissant donut english muffin muffin naan pita roll tortilla'],
+  ['Breakfast & cereal', 'cereal granola maple syrup oatmeal oats pancake mix pop tart syrup'],
+  ['Pasta, rice & grains', 'couscous lasagna macaroni noodle pasta penne quinoa rice spaghetti'],
+  ['Canned & jarred', 'bean beef broth broth canned chicken broth chicken stock honey jam jelly marinara olive pasta sauce peanut butter pickle salsa soup stock tomato sauce tuna'],
+  ['Condiments & sauces', 'bbq sauce dressing hot sauce ketchup mayo mayonnaise mustard ranch sauce soy sauce'],
+  ['Baking & spices', 'baking powder baking soda black pepper chocolate chip cinnamon cocoa flour oil olive oil salt spice sprinkle sugar vanilla vinegar yeast'],
+  ['Snacks', 'almond bar candy cashew chip potato chip tortilla chip chocolate cookie cracker fruit snack goldfish granola bar gummy nut peanut popcorn pretzel snack trail mix'],
+  ['Drinks', 'beer coffee gatorade juice kombucha lemonade seltzer soda sparkling water sports drink tea water wine'],
+  ['Frozen', 'frozen ice ice cream pizza popsicle waffle'],
+  ['Household', 'aluminum foil battery bleach candle cleaner detergent dish soap dishwasher foil garbage bag laundry light bulb napkin paper towel plastic wrap sponge tissue toilet paper trash bag ziploc'],
+  ['Personal care', 'band-aid conditioner deodorant floss lotion medicine razor shampoo soap sunscreen toothbrush toothpaste vitamin'],
+  ['Pets', 'cat food cat litter dog food dog treat litter pet'],
+];
+const AISLE_WORDS = AISLES.flatMap(([name, list], order) => {
+  const [multi, single] = list.split('|');
+  const words = [];
+  // multi-word phrases are written as runs of words in the list; known phrases are matched first by length
+  const PHRASES = ['bell pepper', 'brussels sprout', 'green bean', 'sweet potato', 'ground beef', 'ground turkey', 'hot dog', 'almond milk', 'cottage cheese',
+    'cream cheese', 'half and half', 'oat milk', 'sour cream', 'string cheese', 'whipped cream', 'english muffin', 'maple syrup', 'pancake mix', 'pop tart',
+    'beef broth', 'chicken broth', 'chicken stock', 'pasta sauce', 'peanut butter', 'tomato sauce', 'bbq sauce', 'hot sauce', 'soy sauce', 'baking powder',
+    'baking soda', 'black pepper', 'chocolate chip', 'olive oil', 'fruit snack', 'granola bar', 'trail mix', 'sparkling water', 'sports drink', 'ice cream',
+    'aluminum foil', 'dish soap', 'garbage bag', 'light bulb', 'paper towel', 'plastic wrap', 'toilet paper', 'trash bag', 'cat food', 'cat litter', 'dog food', 'dog treat', 'hamburger bun', 'hot dog bun', 'potato chip', 'tortilla chip'];
+  let rest = ' ' + multi + ' ';
+  [...PHRASES].sort((x, y) => y.length - x.length).forEach(p => { if (rest.includes(' ' + p + ' ')) { words.push(p); rest = rest.replace(' ' + p + ' ', ' '); } });
+  rest.trim().split(/\s+/).filter(Boolean).forEach(w => words.push(w));
+  if (single) single.trim().split(/\s+/).forEach(w => words.push(w));
+  return words.map(w => ({ w, re: new RegExp('\\b' + w.replace(/[-]/g, '\\-') + '\\b'), name, order }));
+});
+function singular(text) {
+  return text.split(/\s+/).map(w => w.replace(/ies$/, 'y').replace(/(ch|sh|ss|x|o)es$/, '$1').replace(/([^s])s$/, '$1')).join(' ');
+}
+function aisleOf(item) {
+  const t = item.toLowerCase().replace(/[^a-z\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const forms = [t, singular(t)];
+  if (/\bfrozen\b/.test(t)) return AISLES.findIndex(a => a[0] === 'Frozen');
+  if (/\b(canned|can of|cans of|jar of)\b/.test(t)) return AISLES.findIndex(a => a[0] === 'Canned & jarred');
+  let best = null;
+  for (const k of AISLE_WORDS) if (forms.some(f => k.re.test(f)) && (!best || k.w.length > best.w.length)) best = k;
+  return best ? best.order : AISLES.length;   // no match: "Other", at the end
+}
+function byAisle(items) {
+  const groups = new Map();
+  items.forEach(it => { const a = aisleOf(it.text); if (!groups.has(a)) groups.set(a, []); groups.get(a).push(it); });
+  return [...groups.entries()].sort((x, y) => x[0] - y[0]).map(([a, list]) => [a < AISLES.length ? AISLES[a][0] : 'Other', list]);
+}
+
+function phoneShop() {
+  const inp = el('input', { type: 'text', class: 'ph-input', placeholder: 'Add an item', enterkeyhint: 'done', maxlength: '200', 'aria-label': 'Add an item' });
+  const form = el('form', { class: 'ph-add', onsubmit: e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; addShop(v); inp.focus(); } },
+    inp, el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'));
+  const toBuy = shop.filter(s => !s.done), got = shop.filter(s => s.done);
+  const grouped = list => byAisle(list).map(([name, items]) =>
+    el('section', { class: 'ph-aisle' }, el('h4', {}, name), el('ul', { class: 'ph-list' }, items.map(phoneShopRow))));
+  return [form,
+    ...(toBuy.length ? grouped(toBuy) : [el('ul', { class: 'ph-list' }, el('li', { class: 'ph-empty' }, 'Nothing to buy'))]),
+    got.length ? el('div', { class: 'ph-sub' }, el('span', {}, `In the cart (${got.length})`),
+      el('button', { type: 'button', class: 'ph-link', onclick: () => $('#clearShop').click() }, 'Clear checked')) : null,
+    ...(got.length ? grouped(got) : [])];
+}
+function phoneShopRow(s) {
+  return el('li', { class: 'ph-item shop' + (s.done ? ' done' : ''), style: '--c:var(--navy)' },
+    el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(s.done), onclick: () => toggleShop(s.id) },
+      el('span', { class: 'box', html: s.done ? CHECK : '' }), el('span', { class: 'ph-text' }, s.text)),
+    s.done ? el('button', { type: 'button', class: 'del', 'aria-label': 'Remove ' + s.text, onclick: () => deleteShop(s.id) }, '×') : null);
+}
+
+/* To-dos: everyone's lists, kids first; "+ Add" opens a form with person and due date */
+function phoneTodos() {
+  const order = [...KIDS, ...PEOPLE.filter(p => !p.kid && p.id !== 'family').map(p => p.id)];
+  return [el('button', { type: 'button', class: 'ph-big', onclick: () => phoneAddTodo() }, '+ Add a to-do'),
+    ...order.map(id => {
+      const list = todos.filter(t => t.who === id).sort((a, b) => a.done - b.done || (a.due || '9999').localeCompare(b.due || '9999'));
+      const left = list.filter(t => !t.done).length;
+      return el('section', { class: 'ph-person', style: css(id) },
+        el('div', { class: 'ph-phead' }, el('span', { class: 'nchip' }, nameOf(id)), el('span', { class: 'count' }, left ? `${left} left` : 'All done'),
+          el('button', { type: 'button', class: 'ph-link', onclick: () => phoneAddTodo(id) }, '+ Add')),
+        list.length ? el('ul', { class: 'ph-list' }, list.map(t => {
+          const due = dueInfo(t.due);
+          return el('li', { class: 'ph-item' + (t.done ? ' done' : '') },
+            el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(t.done), onclick: () => toggleTodo(t.id) },
+              el('span', { class: 'box', html: t.done ? CHECK : '' }),
+              el('span', { class: 'ph-text' }, t.text, due && !t.done ? el('span', { class: 'due ' + due.cls }, due.text) : null)),
+            t.done ? el('button', { type: 'button', class: 'del', 'aria-label': 'Remove ' + t.text, onclick: () => deleteTodo(t.id) }, '×') : null);
+        })) : null);
+    })];
+}
+function phoneAddTodo(who) {
+  let pick = who || KIDS[0], due = null, text = '';
+  const people = [...KIDS, ...PEOPLE.filter(p => !p.kid && p.id !== 'family').map(p => p.id)];
+  phoneSheet = () => {
+    const inp = el('input', { type: 'text', class: 'ph-input', id: 'phTodoText', placeholder: 'What needs doing?', maxlength: '200', enterkeyhint: 'done', value: text, oninput: e => { text = e.target.value; } });
+    const date = el('input', { type: 'date', class: 'ph-input ph-date-in', value: due || '', onchange: e => { due = e.target.value || null; } });
+    const close = () => { phoneSheet = null; renderPhone(); };
+    const go = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } phoneSheet = null; addTodo(pick, v, due); };
+    const quick = (label, val) => el('button', { type: 'button', class: 'ph-chip' + (due === val ? ' on' : ''),
+      onclick: () => { due = val; date.value = val || ''; document.querySelectorAll('.ph-quick .ph-chip').forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); }, 'data-v': String(val) }, label);
+    const sheet = el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+      el('form', { class: 'ph-sheet', onsubmit: go },
+        el('h2', {}, 'New to-do'),
+        el('div', { class: 'ph-who' }, people.map(id => el('button', { type: 'button', class: 'nchip' + (id === pick ? '' : ' off'), style: css(id),
+          onclick: e => { pick = id; e.currentTarget.parentNode.querySelectorAll('.nchip').forEach(b => b.classList.toggle('off', b !== e.currentTarget)); } }, nameOf(id)))),
+        inp,
+        el('div', { class: 'ph-quick' }, el('span', {}, 'Due'), quick('None', null), quick('Today', iso(new Date())), quick('Tomorrow', iso(addDays(new Date(), 1))), date),
+        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel'), el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'))));
+    setTimeout(() => inp.focus(), 50);
+    return sheet;
+  };
+  renderPhone();
+}
+
+/* Lunch: the next school days, one row per kid with three choices */
+function phoneLunch() {
+  const out = [];
+  for (let i = 0, shown = 0; i < 21 && shown < 7; i++) {
+    const d = addDays(startOfDay(new Date()), i), key = iso(d);
+    if (!isSchoolDayFor(d, key)) continue;
+    shown++;
+    out.push(el('section', { class: 'ph-day' },
+      el('h3', {}, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${WD[d.getDay()]} ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}`),
+      KIDS.map(k => {
+        const pick = (lunch[key] && lunch[key][k]) || '';
+        const menu = (menus[key] && menus[key][schoolOf(k)]) || 'School lunch';
+        const opt = (val, label) => el('button', { type: 'button', class: 'ph-seg' + (pick === val ? ' on' : '') + (val ? '' : ' none'), onclick: () => setLunch(key, k, val) }, label);
+        return el('div', { class: 'ph-lunch', style: css(k) }, el('span', { class: 'nchip' }, nameOf(k)),
+          el('div', { class: 'ph-segs' }, opt('', 'Not set'), opt('buy', menu), opt('bring', 'Bring')));
+      })));
+  }
+  return out.length ? out : el('p', { class: 'ph-empty' }, 'No school days coming up.');
+}
+function isSchoolDayFor(d, key) {   // same rule as the kitchen screen, without needing the calendar drawn
+  if (d.getDay() === 0 || d.getDay() === 6) return false;
+  const m = menus[key];
+  if (m && Object.values(m).some(v => NO_SCHOOL.test(v))) return false;
+  return !events.some(e => e.date === key && !e.start && (NO_SCHOOL.test(e.title) || (e.holiday && FED_HOLIDAY.test(e.title))));
+}
+
+/* Meals: this week's breakfasts and dinners, typed straight in */
+function phoneMeals() {
+  return [...Array(7)].map((_, i) => {
+    const d = addDays(startOfDay(new Date()), i), key = iso(d), m = meals[key] || {};
+    const field = (part, label) => {
+      const inp = el('input', { type: 'text', class: 'ph-input', value: m[part] || '', placeholder: label, maxlength: '200', enterkeyhint: 'done', 'aria-label': `${label}, ${WD[d.getDay()]}` });
+      const commit = () => {
+        const v = inp.value.trim();
+        if (v === ((meals[key] || {})[part] || '')) return;
+        (meals[key] = meals[key] || {})[part] = v;
+        send('meal.set', { date: key, [part.toLowerCase()]: v });
+      };
+      inp.addEventListener('blur', commit);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+      return el('label', { class: 'ph-meal' }, el('span', {}, label), inp);
+    };
+    return el('section', { class: 'ph-day' },
+      el('h3', {}, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${WD[d.getDay()]} ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}`),
+      field('Breakfast', 'Breakfast'), field('Dinner', 'Dinner'));
+  });
+}
+
 /* ---------- Draw everything ---------- */
 function renderAll() {
+  if (PHONE) { renderPhone(); return; }
   $('#legend').replaceChildren(...PEOPLE.map(p => el('button', { type: 'button', class: 'nchip', style: css(p.id), 'data-who': p.id, 'aria-pressed': 'false',
     'aria-label': p.id === 'family' ? 'Dim or show Family events' : `Show only ${p.name}'s events`, onclick: () => toggleFocus(p.id) }, p.name)));
   applyFocus();
@@ -1316,6 +1612,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 
+if (PHONE) phoneInit();
 fit();
 showToast(null);
 setLocked(load('famcal.locked', false));
