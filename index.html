@@ -162,7 +162,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .add-input { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--touch); padding: 8px 10px; border: 3px solid var(--c, var(--navy)); border-radius: 12px; background: var(--card); color: var(--ink); }
 
 /* Calendar */
-.cal-sec { flex: 1; }
+.cal-sec { flex: 1 1 0; min-height: 0; }
 .cal {
   --lab: 116px;
   flex: 1; min-height: 0; overflow: hidden; position: relative;
@@ -873,8 +873,19 @@ function setLunch(key, kid, pick) {
   renderCalendar();
 }
 
+/* The calendar gets exactly the height left over on the 1536px stage. Set in code because some
+   Android screens' built-in browsers let it grow and push the shopping bar off the bottom. */
+function sizeCal() {
+  const st = $('#stage'), sec = $('.cal-sec'); if (!st || !sec) return;
+  const cs = getComputedStyle(st), gap = parseFloat(cs.rowGap) || 14;
+  const inFlow = [...st.children].filter(c => c.offsetParent !== null && !['absolute', 'fixed'].includes(getComputedStyle(c).position));
+  const others = inFlow.filter(c => c !== sec).reduce((a, c) => a + c.offsetHeight, 0);
+  const h = 1536 - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others - gap * (inFlow.length - 1);
+  sec.style.flex = 'none'; sec.style.height = Math.max(320, Math.floor(h)) + 'px';
+}
 function renderCalendar() {
   if (PHONE) { renderPhone(); return; }
+  sizeCal();
   const start = startOfDay(new Date());
   dayEvents = {};
   events.forEach(e => (dayEvents[e.date] = dayEvents[e.date] || []).push(e));
@@ -1888,7 +1899,12 @@ function fit() {
   const s = Math.min(innerWidth / 864, innerHeight / 1536);
   $('#stage').style.transform = `translate(${(innerWidth - 864 * s) / 2}px, 0) scale(${s})`;
 }
-addEventListener('resize', fit);
+addEventListener('resize', () => { fit(); if (!PHONE) renderCalendar(); });
+if (/[?&]debug\b/.test(location.search)) setInterval(() => {
+  let d = $('#dbg'); if (!d) { d = el('div', { id: 'dbg', style: 'position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:14px/1.4 monospace;padding:8px 10px;border-radius:8px;pointer-events:none;white-space:pre' }); document.body.append(d); }
+  const st = $('#stage'), h = sel => { const n = $(sel); return n ? Math.round(n.offsetHeight) : '-'; };
+  d.textContent = `screen ${innerWidth}×${innerHeight} @${devicePixelRatio}  stage ${st.offsetHeight}/${st.scrollHeight}\ncal ${h('.cal-sec')} body ${h('#calBody')} bottom ${h('.bottom-grid')}\n${(navigator.userAgent.match(/Chrome\/[\d.]+/) || [''])[0]}`;
+}, 1000);
 
 if (PHONE) phoneInit();
 fit();
