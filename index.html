@@ -133,12 +133,34 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .sv-head .count { font-size: 22px; }
 .sv-head .clear-btn { margin: 0 0 0 auto; font-size: 20px; }
 .sv-list { flex: 1; min-height: 0; padding: 14px 16px; overflow-y: auto; }
-#shopGrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 4px; align-content: start; overflow: visible; }
+.sv-list { display: flex; flex-direction: column; }
+.sv-inner { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }   /* sits at the bottom, within Josie's reach */
+.sv-sec h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.sv-sec ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 4px; }
+.sv-cart { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; padding-top: 12px; border-top: 2px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--muted); }
+.sv-empty { color: var(--muted); font-size: 24px; padding: 10px 4px; }
+.addsheet { position: absolute; inset: 0; z-index: 10; background: rgba(10,14,20,.55); }
+.addsheet[hidden] { display: none; }
+.as-card { position: absolute; left: 40px; right: 40px; top: 70px; background: var(--card); color: var(--ink); border-radius: 26px; padding: 26px 28px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 18px; border-top: 10px solid var(--c, var(--navy)); }
+.as-title { display: flex; align-items: center; gap: 14px; margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 34px; }
+.as-title .tag { background: var(--c); color: #fff; border-radius: 10px; padding: 2px 14px; }
+.as-input { width: 100%; box-sizing: border-box; font: inherit; font-size: 34px; font-weight: 600; padding: 16px 20px; border: 3px solid var(--c, var(--navy)); border-radius: 18px; background: var(--bg); color: var(--ink); }
+.as-due { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--muted); }
+.as-chip { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--btn-line); background: none; color: var(--ink); border-radius: 999px; padding: 10px 20px; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+.as-chip.on { background: var(--c, var(--navy)); border-color: var(--c, var(--navy)); color: #fff; }
+.as-chip svg { width: 22px; height: 22px; }
+.as-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; margin: 0; padding: 0; font-size: 16px; }
+.as-added { min-height: 28px; font-size: 22px; font-weight: 700; color: #1E8E3E; }
+:root[data-theme="dark"] .as-added { color: #6FD08C; }
+.as-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+.as-row button { height: 78px; border-radius: 18px; font-family: var(--font-display); font-weight: 800; font-size: 30px; cursor: pointer; }
+.as-done { border: 3px solid var(--btn-line); background: none; color: var(--ink); }
+.as-add { border: 0; background: var(--c, var(--navy)); color: #fff; }
 #shopGrid .tick { font-size: 24px; }
 #shopGrid .box { width: 30px; height: 30px; }
 .sv-bottom { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 #shopAdd .adder { margin: 0; height: 100%; }
-#shopAdd .add, #shopAdd .add-input { height: 96px; font-size: 30px; border-radius: 22px; border-width: 3px; }
+#shopAdd .add { height: 96px; font-size: 30px; border-radius: 22px; border-width: 3px; }
 #shopAdd .add { background: var(--card); color: var(--navy-text); border-style: solid; border-color: var(--navy); }
 .sv-return { flex: none; height: 96px; border: 0; border-radius: 22px; background: var(--navy); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 34px; cursor: pointer; }
 .clear-btn { flex: none; margin-top: 6px; border: 0; background: none; color: var(--muted); font-size: 17px; font-weight: 700; padding: 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -458,9 +480,11 @@ body.phone .setup-go { height: 60px; font-size: 24px; }
 
   <div class="shopview" id="shopView" style="--c:var(--navy)" role="dialog" aria-modal="true" aria-labelledby="shopTitle" hidden>
     <div class="sv-head"><h2 id="shopTitle">Shopping</h2><span class="count" id="shopCount"></span><button class="clear-btn" type="button" id="clearShop">Clear checked</button></div>
-    <div class="sv-list card"><ul class="tasks" id="shopGrid"></ul></div>
+    <div class="sv-list card" id="shopScroll"><div class="sv-inner" id="shopGrid"></div></div>
     <div class="sv-bottom"><div id="shopAdd"></div><button class="sv-return" type="button" id="shopReturn">↩ Return</button></div>
   </div>
+
+  <div class="addsheet" id="addSheet" role="dialog" aria-modal="true" hidden></div>
 
   <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 
@@ -741,6 +765,60 @@ function addControl(placeholder, onAdd, tag = 'div') {
   return wrap;
 }
 
+/* ---------- Kitchen pop-up for adding a to-do or a shopping item ----------
+   Sits on the top half of the screen so the Android keyboard can come up underneath without covering it.
+   Return (or Add) saves and clears the box for the next one; Done closes. */
+let sheetTimer = 0;
+function closeAddSheet() {
+  clearTimeout(sheetTimer);
+  const a = document.activeElement; if (a && a.blur) a.blur();
+  $('#addSheet').hidden = true; $('#addSheet').replaceChildren(); markTouch();
+}
+function openAddSheet({ who = null, shop: forShop = false }) {
+  markTouch();
+  const sheet = $('#addSheet');
+  const today = iso(new Date()), tomorrow = iso(addDays(new Date(), 1));
+  let due = null; const added = [];
+  const idle = () => { clearTimeout(sheetTimer); sheetTimer = setTimeout(closeAddSheet, 60000); markTouch(); if (forShop) shopIdle(); };
+  const inp = el('input', { type: 'text', class: 'as-input', maxlength: '200', enterkeyhint: 'done', autocomplete: 'off',
+    placeholder: forShop ? 'What do we need?' : 'What needs doing?', 'aria-label': forShop ? 'Shopping item' : `To-do for ${nameOf(who)}` });
+  const note = el('div', { class: 'as-added', 'aria-live': 'polite' });
+  const doneBtn = el('button', { type: 'button', class: 'as-done', onclick: closeAddSheet }, 'Cancel');
+  let dueRow = null, dateText = null, dateChip = null;
+  const mark = () => {
+    if (!dueRow) return;
+    dueRow.querySelectorAll('.as-chip[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === String(due)));
+    const custom = due && due !== today && due !== tomorrow, d = due && new Date(due + 'T12:00');
+    dateText.textContent = custom ? `${WD[d.getDay()].slice(0, 3)}, ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}` : 'Pick a date';
+    dateChip.classList.toggle('on', !!custom);
+  };
+  if (!forShop) {
+    const quick = (label, v) => el('button', { type: 'button', class: 'as-chip', 'data-v': String(v), onclick: () => { due = v; mark(); idle(); inp.focus(); } }, label);
+    dateText = el('span', {}, 'Pick a date');
+    const date = el('input', { type: 'date', min: today, 'aria-label': 'Pick a due date', onchange: e => { due = e.target.value || null; mark(); idle(); } });
+    dateChip = el('label', { class: 'as-chip', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' }, dateText, date);
+    dueRow = el('div', { class: 'as-due' }, el('span', {}, 'Due'), quick('None', null), quick('Today', today), quick('Tomorrow', tomorrow), dateChip);
+  }
+  const submit = e => {
+    e.preventDefault(); idle();
+    const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    if (forShop) addShop(v); else addTodo(who, v, due);
+    added.push(v); inp.value = ''; inp.focus();
+    note.textContent = 'Added ' + added.slice(-3).join(' · ');
+    doneBtn.textContent = 'Done';
+  };
+  inp.addEventListener('input', idle);
+  sheet.style.setProperty('--c', forShop ? 'var(--navy)' : colorOf(who));
+  sheet.replaceChildren(el('form', { class: 'as-card', onsubmit: submit },
+    el('h2', { class: 'as-title' }, forShop ? 'Add to the shopping list' : ['Add a to-do for', el('span', { class: 'tag' }, nameOf(who))]),
+    inp, dueRow, note,
+    el('div', { class: 'as-row' }, doneBtn, el('button', { type: 'submit', class: 'as-add' }, 'Add'))));
+  sheet.onclick = e => { if (e.target === sheet) closeAddSheet(); };
+  sheet.hidden = false;
+  mark(); idle();
+  inp.focus();
+}
+
 /* ---------- To-dos (kids' rows on the kitchen screen) ---------- */
 function toggleTodo(id) {
   const t = todos.find(x => x.id === id); if (!t) return;
@@ -780,7 +858,7 @@ function renderKids() {
     return el('section', { class: 'prow card', style: css(id), 'data-id': id },
       el('div', { class: 'pname' }, el('button', { type: 'button', class: 'nchip', 'data-who': id, 'aria-pressed': 'false', 'aria-label': `Show only ${p.name}'s events`, onclick: () => toggleFocus(id) }, p.name), count),
       lunch, tasks,
-      addControl(`Add for ${p.name}`, text => addTodo(id, text)));
+      el('div', { class: 'adder' }, el('button', { type: 'button', class: 'add', 'aria-label': `Add a to-do for ${p.name}`, onclick: () => openAddSheet({ who: id }) }, '+ Add')));
   }));
 }
 function renderTodos() {
@@ -1317,17 +1395,24 @@ function addShop(text) {
 }
 function renderShop() {
   if (PHONE) { renderPhone(); return; }
-  const sorted = [...shop].sort((a, b) => a.done - b.done);
-  $('#shopGrid').replaceChildren(...sorted.map(item => taskRow(item, () => toggleShop(item.id), () => deleteShop(item.id))));
-  if (!$('#shopAdd input')) $('#shopAdd').replaceChildren(addControl('Add an item', text => { addShop(text); $('#shopAdd').replaceChildren(); renderShop(); }));
-  const toBuy = shop.filter(i => !i.done);
+  const toBuy = shop.filter(i => !i.done), got = shop.filter(i => i.done);
+  const sections = list => byAisle(list).map(([name, items]) => el('section', { class: 'sv-sec' }, el('h3', {}, name),
+    el('ul', { class: 'tasks' }, items.map(item => taskRow(item, () => toggleShop(item.id), () => deleteShop(item.id))))));
+  const box = $('#shopScroll'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  $('#shopGrid').replaceChildren(
+    ...(toBuy.length ? sections(toBuy) : [el('div', { class: 'sv-empty' }, 'Nothing to buy')]),
+    got.length ? el('div', { class: 'sv-cart' }, `In the cart (${got.length})`) : null,
+    ...(got.length ? sections(got) : []));
+  if (atBottom) box.scrollTop = box.scrollHeight;   // keep the bottom of the list in reach
+  if (!$('#shopAdd .add')) $('#shopAdd').replaceChildren(el('div', { class: 'adder' },
+    el('button', { type: 'button', class: 'add', onclick: () => openAddSheet({ shop: true }) }, '+ Add an item')));
   $('#shopCount').textContent = `${toBuy.length} to buy`;
   $('#shopBtnCount').textContent = `${toBuy.length} to buy`;
   $('#shopPeek').textContent = toBuy.map(i => i.text).join(' · ');
 }
 let shopTimer = 0;
 const shopIdle = () => { clearTimeout(shopTimer); shopTimer = setTimeout(closeShop, 60000); };
-function openShop() { markTouch(); $('#shopView').hidden = false; shopIdle(); }
+function openShop() { markTouch(); $('#shopView').hidden = false; const b = $('#shopScroll'); b.scrollTop = b.scrollHeight; shopIdle(); }
 function closeShop() { clearTimeout(shopTimer); $('#shopView').hidden = true; markTouch(); }
 $('#shopBtn').addEventListener('click', openShop);
 $('#shopReturn').addEventListener('click', closeShop);
@@ -1358,7 +1443,7 @@ function openDay(d) {
 const closeDay = () => { $('#overlay').hidden = true; };
 $('#closeSheet').addEventListener('click', closeDay);
 $('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeDay(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDay(); if (!$('#shopView').hidden) closeShop(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#addSheet').hidden) { closeAddSheet(); return; } closeDay(); if (!$('#shopView').hidden) closeShop(); } });
 
 /* ---------- Undo: each change can be reversed, newest first ---------- */
 const undoStack = [];
@@ -1895,11 +1980,15 @@ function renderAll() {
 setInterval(() => { renderBanner(); renderCalendar(); }, 60000);   // moves the now-line, rolls over at midnight
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { retryMs = 3000; flush(); refresh(); } });
 
+let fullW = 0, fullH = 0;
 function fit() {
-  const s = Math.min(innerWidth / 864, innerHeight / 1536);
+  // The Android keyboard makes the window shorter; keep the size the board had without it, so nothing shifts
+  if (innerWidth !== fullW) { fullW = innerWidth; fullH = innerHeight; } else fullH = Math.max(fullH, innerHeight);
+  const s = Math.min(innerWidth / 864, fullH / 1536);
+  if (scrollY || scrollX) scrollTo(0, 0);
   $('#stage').style.transform = `translate(${(innerWidth - 864 * s) / 2}px, 0) scale(${s})`;
 }
-addEventListener('resize', () => { fit(); if (!PHONE) renderCalendar(); });
+addEventListener('resize', fit);
 if (/[?&]debug\b/.test(location.search)) setInterval(() => {
   let d = $('#dbg'); if (!d) { d = el('div', { id: 'dbg', style: 'position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:14px/1.4 monospace;padding:8px 10px;border-radius:8px;pointer-events:none;white-space:pre' }); document.body.append(d); }
   const st = $('#stage'), h = sel => { const n = $(sel); return n ? Math.round(n.offsetHeight) : '-'; };
