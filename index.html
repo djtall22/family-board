@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Family Board</title>
@@ -987,7 +987,7 @@ function renderCalendar() {
     const first = early.length ? Math.min(...early.map(e => toMin(e.start))) : 0;
     put(el('div', { class: 'er' + wk(d) },
       early.length ? el('button', { type: 'button', class: 'erc', 'aria-label': `${early.length} earlier events, scroll up`,
-          onclick: () => { markTouch(); $('#calBody').scrollTo({ top: Math.max(0, (first - 30) / 60 * hourPx()), behavior: 'smooth' }); } },
+          onclick: () => { markTouch(); $('#calBody').scrollTo({ top: Math.max(0, (first - 30) / 60 * hourPx()) }); } },
         i === 0 ? `↑ ${early.length} earlier` : `↑ ${early.length}`) : null), 3, c);
   });
 
@@ -1024,7 +1024,7 @@ function renderCalendar() {
 
   const hwrap = el('div', { class: 'hwrap' }, hgrid);
   const body = el('div', { class: 'body', id: 'calBody' }, bgrid);
-  const homeBtn = el('button', { type: 'button', class: 'home', id: 'homeBtn', hidden: '', onclick: () => { markTouch(); goHome(true); } }, '↩ Back to today');
+  const homeBtn = el('button', { type: 'button', class: 'home', id: 'homeBtn', hidden: '', onclick: () => { markTouch(); goHome(false); } }, '↩ Back to today');
   const mwrap = el('div', { class: 'mwrap' }, mgrid);
   // each kid's lunch strip scrolls sideways together with the calendar
   const lwraps = KIDS.filter(k => kidSlots[k]).map(k => { const w = el('div', { class: 'lwrap' }, lunchGrids[k]); kidSlots[k].lunch.replaceChildren(w); return w; });
@@ -1054,9 +1054,9 @@ function renderCalendar() {
 setInterval(() => {
   if ((focus || dimFamily) && Date.now() - lastTouch > FOCUS_RESET_MS) { focus = null; dimFamily = false; applyFocus(); }
   if (Date.now() - lastTouch > IDLE_RETURN_MS) {
-    if (!atHome()) goHome(true);
+    if (!atHome()) goHome(false);   // jump straight back; animated scrolling looked jerky on the panel
     if (allDayOpen) { allDayOpen = false; renderCalendar(); }
-    document.querySelectorAll('.prow .tasks').forEach(u => { if (u.scrollLeft > 0) u.scrollTo({ left: 0, behavior: 'smooth' }); });
+    document.querySelectorAll('.prow .tasks').forEach(u => { if (u.scrollLeft > 0) u.scrollLeft = 0; });
   }
   updateHome();
 }, 1000);
@@ -1906,6 +1906,9 @@ if (/[?&]debug\b/.test(location.search)) setInterval(() => {
   d.textContent = `screen ${innerWidth}×${innerHeight} @${devicePixelRatio}  stage ${st.offsetHeight}/${st.scrollHeight}\ncal ${h('.cal-sec')} body ${h('#calBody')} bottom ${h('.bottom-grid')}\n${(navigator.userAgent.match(/Chrome\/[\d.]+/) || [''])[0]}`;
 }, 1000);
 
+// No pinch or double-tap zoom, on the kitchen screen or the phones. (A stray zoom pushed the kitchen board off the edges.)
+document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no');
+document.documentElement.style.touchAction = 'pan-x pan-y';
 if (PHONE) phoneInit();
 fit();
 showToast(null);
