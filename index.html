@@ -341,6 +341,29 @@ body.phone #stage { display: none; }
 .ph-wx .pop svg { width: 10px; height: 10px; }
 .ph-body { display: flex; flex-direction: column; gap: 12px; }
 .ph-shoplist { display: flex; flex-direction: column; gap: 12px; }
+.ph-item.shop .ph-tick { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ph-added { font-size: 15px; font-weight: 700; color: #1E8E3E; }
+:root[data-theme="dark"] .ph-added { color: #6FD08C; }
+.ph-recipe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin: -4px 2px 2px 96px; min-width: 0; }
+.ph-recipe a, .ph-recipe .ph-link { white-space: nowrap; }
+.ph-recipe a { display: inline-flex; align-items: center; gap: 6px; color: var(--navy-text); font-weight: 800; font-size: 16px; text-decoration: none; padding: 6px 0; }
+.ph-recipe svg, .rbook svg { width: 17px; height: 17px; flex: none; }
+.ph-recipe .ph-link { font-size: 15px; color: var(--muted); }
+.ph-hint.left { text-align: left; margin: 0; font-size: 15px; }
+.ml.rlink { -webkit-appearance: none; appearance: none; border-top: 0; border-right: 0; margin: 0; font-family: inherit; color: inherit; cursor: pointer; }
+.ml.rlink .rmain, .ml.rlink .rside { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.ml.rlink:has(.rstack) { padding-top: 2px; padding-bottom: 2px; }
+.ml.rlink .rstack { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; gap: 1px; }
+.ml.rlink .rtop { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .92em; line-height: 1.08; }
+.ml.rlink .rline { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml.rlink .rsides { font-size: .72em; font-weight: 700; opacity: .85; }
+.ph-meal.side { grid-template-columns: 86px 1fr 40px; }
+.ph-meal.side > span { padding-left: 14px; }
+.ph-x { border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; padding: 4px; }
+.ph-addside { align-self: flex-start; margin-left: 92px; font-size: 15px; padding: 4px 6px; }
+.rbook { display: inline-block; vertical-align: -3px; margin-right: 4px; opacity: .75; }
+.ph-hint { margin: 18px 4px 0; text-align: center; font-size: 14px; color: var(--muted); }
+.ph-clear { align-self: center; margin: 56px 0 8px; border: 2px solid var(--btn-line); background: none; color: var(--muted); border-radius: 12px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .ph-add { display: flex; gap: 8px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0 8px; }
 .ph-input { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; font-size: 18px; padding: 13px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
 .ph-input:focus { outline: none; border-color: var(--navy-text); }
@@ -396,7 +419,9 @@ body.phone #stage { display: none; }
 .ph-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 800; color: var(--muted); }
 .ph-chip { border: 2px solid var(--btn-line); background: none; color: var(--ink); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .ph-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-.ph-date-in { flex: 1 1 140px; padding: 8px 10px; font-size: 16px; }
+.ph-datechip { position: relative; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; }
+.ph-datechip svg { width: 17px; height: 17px; flex: none; }
+.ph-datechip .ph-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; margin: 0; padding: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .ph-row { display: flex; gap: 10px; }
 .ph-row > * { flex: 1; }
 .ph-ghost { border: 2px solid var(--btn-line); border-radius: 14px; background: none; color: var(--ink); font: inherit; font-weight: 800; font-size: 18px; min-height: 50px; cursor: pointer; }
@@ -929,7 +954,16 @@ function renderCalendar() {
       cell.style.gridColumn = c;
       lunchGrids[k].append(cell);
     });
-    mput(el('div', { class: 'ml dinner' + tcol }, el('span', { class: 'mt' }, m.Dinner || '')), 2, c);
+    const dishes = dishesOf(m.Dinner);
+    mput(dishes.length
+      ? el('button', { type: 'button', class: 'ml dinner rlink' + tcol, 'aria-label': `Dinner: ${dishes.map(x => x.name).join(', ')}. Recipes open on a phone or iPad.`,
+          onclick: () => { markTouch(); showToast('Use a phone or iPad to access the recipe', false, 5000); } },
+          dishes.length === 1
+            ? el('span', { class: 'mt' }, el('span', { class: 'rbook', html: BOOK }), el('span', { class: 'rmain' }, dishes[0].name))
+            : el('span', { class: 'rstack' },   // main dish on top, sides on a smaller line under it
+                el('span', { class: 'rtop' }, el('span', { class: 'rbook', html: BOOK }), el('span', { class: 'rmain' }, dishes[0].name)),
+                el('span', { class: 'rline rsides' }, dishes.length === 2 ? '+ ' + dishes[1].name : `+ ${dishes.length - 1} sides`)))
+      : el('div', { class: 'ml dinner' + tcol }), 2, c);
 
     const all = (dayEvents[key] || []).filter(e => !e.start).sort((a, b) => !!b.bday - !!a.bday);
     const shown = allDayOpen ? all : all.slice(0, 1);
@@ -1323,14 +1357,14 @@ function remember(label, undoFn) {
   if (undoStack.length > 30) undoStack.shift();
   showToast(label, true);
 }
-function showToast(label, canUndo) {
+function showToast(label, canUndo, ms = 15000) {
   $('#undoBtn').disabled = !undoStack.length;
   if (!label) { $('#toast').hidden = true; return; }
   $('#toastMsg').textContent = label;
   $('#toastUndo').hidden = !canUndo;
   $('#toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 15000);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, ms);
 }
 function undo() {
   const last = undoStack.pop();
@@ -1482,6 +1516,11 @@ function renderPhone() {
     return;
   }
   if (typing) return;   // don't redraw under someone's thumb; the next refresh catches up
+  if (phoneSheet && document.activeElement && document.activeElement.closest('.ph-sheet-wrap') && $('#phone .ph-body')) {
+    $('#phone .ph-body').replaceChildren(...[].concat(({ shop: phoneShop, todo: phoneTodos, lunch: phoneLunch, meals: phoneMeals })[phoneTab]()).filter(Boolean));
+    syncStatus();
+    return;
+  }
   const now = new Date();
   const d0 = wxFresh() && wx.daily[iso(now)];
   const head = el('header', { class: 'ph-head' },
@@ -1569,20 +1608,60 @@ function phoneShopLists() {
     el('section', { class: 'ph-aisle' }, el('h4', {}, name), el('ul', { class: 'ph-list' }, items.map(phoneShopRow))));
   return [
     ...(toBuy.length ? grouped(toBuy) : [el('ul', { class: 'ph-list' }, el('li', { class: 'ph-empty' }, 'Nothing to buy'))]),
-    got.length ? el('div', { class: 'ph-sub' }, el('span', {}, `In the cart (${got.length})`),
-      el('button', { type: 'button', class: 'ph-link', onclick: () => $('#clearShop').click() }, 'Clear checked')) : null,
-    ...(got.length ? grouped(got) : [])];
+    got.length ? el('div', { class: 'ph-sub' }, el('span', {}, `In the cart (${got.length})`)) : null,
+    ...(got.length ? grouped(got) : []),
+    shop.length ? el('p', { class: 'ph-hint' }, 'Press and hold an item to fix its spelling.') : null,
+    // kept at the very bottom, away from everything else, so it isn't tapped by accident
+    got.length ? el('button', { type: 'button', class: 'ph-clear', onclick: () => $('#clearShop').click() }, `Clear ${got.length} checked item${got.length > 1 ? 's' : ''}`) : null];
 }
 function phoneShopRow(s) {
   return el('li', { class: 'ph-item shop' + (s.done ? ' done' : ''), style: '--c:var(--navy)' },
-    el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(s.done), onclick: () => toggleShop(s.id) },
-      el('span', { class: 'box', html: s.done ? CHECK : '' }), el('span', { class: 'ph-text' }, s.text)),
+    longPress(el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(s.done), onclick: () => toggleShop(s.id) },
+      el('span', { class: 'box', html: s.done ? CHECK : '' }), el('span', { class: 'ph-text' }, s.text)), () => phoneEditShop(s.id)),
     s.done ? el('button', { type: 'button', class: 'del', 'aria-label': 'Remove ' + s.text, onclick: () => deleteShop(s.id) }, '×') : null);
+}
+/* Press and hold (about half a second) runs onHold instead of the normal tap. Moving the finger, as when scrolling, cancels it. */
+function longPress(node, onHold) {
+  let timer = 0, x = 0, y = 0, held = false;
+  const stop = () => clearTimeout(timer);
+  node.addEventListener('pointerdown', e => {
+    held = false; x = e.clientX; y = e.clientY; stop();
+    timer = setTimeout(() => { held = true; if (navigator.vibrate) navigator.vibrate(15); onHold(); }, 550);
+  });
+  node.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => node.addEventListener(t, stop));
+  node.addEventListener('click', e => { if (held) { e.stopImmediatePropagation(); e.preventDefault(); held = false; } }, true);
+  node.addEventListener('contextmenu', e => e.preventDefault());
+  return node;
+}
+function renameShop(id, text) {
+  const s = shop.find(x => x.id === id); if (!s || !text || text === s.text) return;
+  const was = s.text;
+  s.text = text; send('shop.update', { id, text }); renderShop();
+  remember(`Renamed “${was}” to “${text}”`, () => {
+    const x = shop.find(y => y.id === id); if (!x) return;
+    x.text = was; send('shop.update', { id, text: was }); renderShop();
+  });
+}
+function phoneEditShop(id) {
+  const item = shop.find(x => x.id === id); if (!item) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  phoneSheet = () => {
+    const inp = el('input', { type: 'text', class: 'ph-input', maxlength: '200', enterkeyhint: 'done', value: item.text, 'aria-label': 'Item name' });
+    const close = () => { phoneSheet = null; renderPhone(); };
+    const go = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } phoneSheet = null; renameShop(id, v); renderPhone(); };
+    setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 50);
+    return el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+      el('form', { class: 'ph-sheet', onsubmit: go },
+        el('h2', {}, 'Edit item'), inp,
+        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel'), el('button', { type: 'submit', class: 'ph-addbtn' }, 'Save'))));
+  };
+  renderPhone();
 }
 
 /* To-dos: everyone's lists, kids first; "+ Add" opens a form with person and due date */
 function phoneTodos() {
-  const order = [...KIDS, ...PEOPLE.filter(p => !p.kid && p.id !== 'family').map(p => p.id)];
+  const order = KIDS;   // same as the kitchen screen: kids only
   return [el('button', { type: 'button', class: 'ph-big', onclick: () => phoneAddTodo() }, '+ Add a to-do'),
     ...order.map(id => {
       const list = todos.filter(t => t.who === id).sort((a, b) => a.done - b.done || (a.due || '9999').localeCompare(b.due || '9999'));
@@ -1601,23 +1680,45 @@ function phoneTodos() {
     })];
 }
 function phoneAddTodo(who) {
-  let pick = who || KIDS[0], due = null, text = '';
-  const people = [...KIDS, ...PEOPLE.filter(p => !p.kid && p.id !== 'family').map(p => p.id)];
+  let pick = who || KIDS[0], due = null, text = '', added = [];
+  const people = KIDS;
   phoneSheet = () => {
     const inp = el('input', { type: 'text', class: 'ph-input', id: 'phTodoText', placeholder: 'What needs doing?', maxlength: '200', enterkeyhint: 'done', value: text, oninput: e => { text = e.target.value; } });
-    const date = el('input', { type: 'date', class: 'ph-input ph-date-in', value: due || '', onchange: e => { due = e.target.value || null; } });
+    // "Pick a date" chip: the real date box sits invisibly on top of it, so a tap opens the phone's own date picker
+    const today = iso(new Date()), tomorrow = iso(addDays(new Date(), 1));
+    const custom = () => due && due !== today && due !== tomorrow;
+    const dateText = el('span', {});
+    const mark = () => {
+      document.querySelectorAll('.ph-quick .ph-chip[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === String(due)));
+      const d = due && new Date(due + 'T12:00');
+      dateText.textContent = custom() ? `${WD[d.getDay()].slice(0, 3)}, ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}` : 'Pick a date';
+      dateChip.classList.toggle('on', !!custom());
+    };
+    const date = el('input', { type: 'date', class: 'ph-date-in', value: due || '', min: today, 'aria-label': 'Pick a due date',
+      onchange: e => { due = e.target.value || null; mark(); } });
+    const dateChip = el('label', { class: 'ph-chip ph-datechip', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' }, dateText, date);
+    setTimeout(mark, 0);
     const close = () => { phoneSheet = null; renderPhone(); };
-    const go = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } phoneSheet = null; addTodo(pick, v, due); };
+    // Return (or Add) saves it and clears the box for the next one; Done closes
+    const go = e => {
+      e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+      text = ''; inp.value = ''; inp.focus();
+      added.push(`${nameOf(pick)}: ${v}`);
+      const note = $('#phAdded'); note.textContent = 'Added ' + added.slice(-3).join(' · '); note.hidden = false;
+      $('#phDone').textContent = 'Done';
+      addTodo(pick, v, due);
+    };
     const quick = (label, val) => el('button', { type: 'button', class: 'ph-chip' + (due === val ? ' on' : ''),
-      onclick: () => { due = val; date.value = val || ''; document.querySelectorAll('.ph-quick .ph-chip').forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); }, 'data-v': String(val) }, label);
+      onclick: () => { due = val; date.value = val || ''; mark(); }, 'data-v': String(val) }, label);
     const sheet = el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
       el('form', { class: 'ph-sheet', onsubmit: go },
         el('h2', {}, 'New to-do'),
         el('div', { class: 'ph-who' }, people.map(id => el('button', { type: 'button', class: 'nchip' + (id === pick ? '' : ' off'), style: css(id),
           onclick: e => { pick = id; e.currentTarget.parentNode.querySelectorAll('.nchip').forEach(b => b.classList.toggle('off', b !== e.currentTarget)); } }, nameOf(id)))),
         inp,
-        el('div', { class: 'ph-quick' }, el('span', {}, 'Due'), quick('None', null), quick('Today', iso(new Date())), quick('Tomorrow', iso(addDays(new Date(), 1))), date),
-        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel'), el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'))));
+        el('div', { class: 'ph-quick' }, el('span', {}, 'Due'), quick('None', null), quick('Today', iso(new Date())), quick('Tomorrow', iso(addDays(new Date(), 1))), dateChip),
+        (() => { const n = el('div', { class: 'ph-added', id: 'phAdded' }, added.length ? 'Added ' + added.slice(-3).join(' · ') : ''); n.hidden = !added.length; return n; })(),
+        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', id: 'phDone', onclick: close }, added.length ? 'Done' : 'Cancel'), el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'))));
     setTimeout(() => inp.focus(), 50);
     return sheet;
   };
@@ -1668,8 +1769,104 @@ function phoneMeals() {
     };
     return el('section', { class: 'ph-day' },
       el('h3', {}, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${WD[d.getDay()]} ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}`),
-      field('Breakfast', 'Breakfast'), field('Dinner', 'Dinner'));
+      field('Breakfast', 'Breakfast'), phoneDinner(key, WD[d.getDay()]));
   });
+}
+
+/* ---------- Dinner recipes ----------
+   A dinner is a main dish plus any sides, stored in one cell separated by ";".
+   Each dish can carry a recipe link: "Salmon nyt:1019474; Roasted broccoli; Rice".
+   NYT Cooking links are kept short (nyt:<number>) so a whole dinner fits the sheet's 200-character cell.
+   With a link, a dish opens that recipe; without one, it opens an NYT Cooking search for its name. */
+const LINK_RE = /(?:^|\s)(nyt:\d+|https?:\/\/\S+)(?=\s|$)/i;
+function linkInfo(raw) {
+  const url = raw.replace(/[?#].*$/, '');
+  const nyt = url.match(/cooking\.nytimes\.com\/recipes\/(\d+)(?:-([a-z0-9-]+))?/i);
+  if (!nyt) return { token: url, slug: '' };
+  return { token: 'nyt:' + nyt[1], slug: nyt[2] || '' };
+}
+function recipeOf(text) {
+  let t = String(text || '').replace(/;/g, ',').trim(), token = '', slug = '';
+  const m = t.match(LINK_RE);
+  if (m) {
+    ({ token, slug } = /^nyt:/i.test(m[1]) ? { token: m[1].toLowerCase(), slug: '' } : linkInfo(m[1]));
+    t = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim();
+  }
+  if (!t && token) t = slug ? slug.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Recipe';
+  if (!t) return null;
+  const url = !token ? 'https://cooking.nytimes.com/search?q=' + encodeURIComponent(t)
+    : token.startsWith('nyt:') ? 'https://cooking.nytimes.com/recipes/' + token.slice(4) : token;
+  return { name: t, token, url, exact: !!token };
+}
+const dishesOf = text => String(text || '').split(';').map(recipeOf).filter(Boolean);
+const dinnerFrom = list => list.filter(d => d && d.name).map(d => d.token ? `${d.name} ${d.token}` : d.name).join('; ');
+const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+function saveDinner(key, list) {
+  const v = dinnerFrom(list);
+  if (v.length > 200) { showToast('That dinner is too long to save. Shorten a dish name or drop a link.', false, 6000); return false; }
+  if (v === ((meals[key] || {}).Dinner || '')) return false;
+  (meals[key] = meals[key] || {}).Dinner = v;
+  send('meal.set', { date: key, dinner: v });
+  return true;
+}
+function phoneRecipeLink(key, i) {
+  const dish = dishesOf((meals[key] || {}).Dinner)[i]; if (!dish) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  phoneSheet = () => {
+    const inp = el('input', { type: 'url', class: 'ph-input', placeholder: 'https://cooking.nytimes.com/recipes/…', enterkeyhint: 'done', 'aria-label': 'Recipe link' });
+    const msg = el('p', { class: 'ph-hint left' }, 'In the NYT Cooking app, open the recipe, tap Share, then Copy Link. Paste it here.');
+    const close = () => { phoneSheet = null; renderPhone(); };
+    const go = e => {
+      e.preventDefault();
+      const m = inp.value.match(/https?:\/\/\S+/i);
+      if (!m) { msg.textContent = 'That doesn\'t look like a link. Copy it from the recipe\'s Share button and paste it here.'; inp.focus(); return; }
+      const list = dishesOf((meals[key] || {}).Dinner);
+      if (list[i]) list[i] = Object.assign(list[i], { token: linkInfo(m[0]).token });
+      phoneSheet = null; saveDinner(key, list); renderPhone();
+    };
+    setTimeout(() => inp.focus(), 50);
+    return el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+      el('form', { class: 'ph-sheet', onsubmit: go },
+        el('h2', {}, 'Recipe for ' + dish.name), msg, inp,
+        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel'), el('button', { type: 'submit', class: 'ph-addbtn' }, 'Save'))));
+  };
+  renderPhone();
+}
+/* Phone: dinner = main dish box, a box per side, "+ Add a side"; each dish gets its own recipe line */
+let sideDraft = null;
+function phoneDinner(key, day) {
+  const dishes = dishesOf((meals[key] || {}).Dinner);
+  const rows = dishes.length ? dishes.slice() : [null];
+  if (sideDraft === key) rows.push(null);
+  const out = rows.map((dish, i) => {
+    const main = i === 0;
+    const inp = el('input', { type: 'text', class: 'ph-input', value: dish ? dish.name : '', placeholder: main ? 'Main dish' : 'Side dish', maxlength: '120', enterkeyhint: 'done',
+      'aria-label': `${main ? 'Dinner main dish' : 'Side dish'}, ${day}`, 'data-dish': key + ':' + i });
+    const commit = () => {
+      const list = dishesOf((meals[key] || {}).Dinner), now = recipeOf(inp.value), old = list[i];
+      if (!now) { if (old) list.splice(i, 1); }
+      else list[i] = now.exact ? now : Object.assign(now, old && old.name === now.name ? { token: old.token, url: old.url, exact: old.exact } : {});
+      if (sideDraft === key && i >= dishes.length) sideDraft = null;
+      saveDinner(key, list); renderPhone();
+    };
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+    const box = el('label', { class: 'ph-meal' + (main ? '' : ' side') }, el('span', {}, main ? 'Dinner' : 'Side'), inp,
+      !main && dish ? el('button', { type: 'button', class: 'ph-x', 'aria-label': 'Remove ' + dish.name, onclick: e => {
+        e.preventDefault(); const list = dishesOf((meals[key] || {}).Dinner); list.splice(i, 1); saveDinner(key, list); renderPhone(); } }, '×') : null);
+    if (!dish) return box;
+    return [box, el('div', { class: 'ph-recipe' },
+      el('a', { href: dish.url, target: '_blank', rel: 'noopener', html: BOOK + (dish.exact ? 'Open recipe' : 'Find recipe') }),
+      dish.exact
+        ? el('button', { type: 'button', class: 'ph-link', onclick: () => { const list = dishesOf((meals[key] || {}).Dinner); if (list[i]) list[i].token = ''; saveDinner(key, list); renderPhone(); } }, 'Remove link')
+        : el('button', { type: 'button', class: 'ph-link', onclick: () => phoneRecipeLink(key, i) }, '+ Add link'))];
+  });
+  if (dishes.length && sideDraft !== key)
+    out.push(el('button', { type: 'button', class: 'ph-link ph-addside', onclick: () => {
+      sideDraft = key; renderPhone();
+      setTimeout(() => { const n = $(`[data-dish="${key}:${dishes.length}"]`); if (n) n.focus(); }, 30);
+    } }, '+ Add a side'));
+  return out.flat();
 }
 
 /* ---------- Draw everything ---------- */
