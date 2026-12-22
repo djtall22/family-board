@@ -474,8 +474,12 @@ body.phone #stage { display: none; }
 :root[data-theme="dark"] .ph-item.shop.done .box path { stroke: #0E1420; }
 .ph-day { display: flex; flex-direction: column; gap: 8px; background: var(--card); border-radius: 16px; padding: 12px 12px 14px; box-shadow: 0 1px 2px var(--shadow); }
 .ph-day h3 { margin: 0 2px; font-family: var(--font-display); font-weight: 800; font-size: 20px; }
-.ph-lunch { display: flex; flex-direction: column; gap: 6px; }
-.ph-lunch .nchip { align-self: flex-start; font-family: var(--font-display); font-weight: 800; font-size: 17px; padding: 2px 8px; cursor: default; }
+.ph-lunch { display: flex; flex-direction: row; align-items: stretch; gap: 10px; }
+.ph-lday { gap: 7px; padding: 10px 12px 12px; }
+.ph-lday h3 { text-align: center; font-size: 18px; }
+.ph-lunch .nchip { flex: none; width: 82px; box-sizing: border-box; align-self: stretch; display: flex; align-items: center; justify-content: center; border-radius: 11px; font-family: var(--font-display); font-weight: 800; font-size: 17px; padding: 2px 8px; cursor: default; }
+.ph-lb { --touch: 16px; min-height: 44px; padding: 4px 8px; border-radius: 11px; }
+.ph-lb svg { width: 18px; height: 18px; }
 .ph-segs { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; }
 .ph-seg { border: 2px solid var(--btn-line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 10px 6px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph-seg.on { background: var(--c); border-color: var(--c); color: #fff; }
@@ -1859,7 +1863,12 @@ function phoneRecipe(start = {}) {
   draw();
 }
 // The iPhone Share button shortcut opens the board with ?recipe=<link>
-const pendingRecipe = new URLSearchParams(location.search).get('recipe');
+// Everything after "recipe=" is the shared link, encoded or not (so the shortcut needs no URL Encode step)
+const pendingRecipe = (() => {
+  const m = location.href.match(/[?&]recipe=(.*)$/); if (!m) return null;
+  let v = m[1]; try { if (/^https?%3A/i.test(v)) v = decodeURIComponent(v); } catch (e) {}
+  return v;
+})();
 function openPendingRecipe() {
   if (!PHONE || !pendingRecipe || !cfg.key || openPendingRecipe.done) return;
   openPendingRecipe.done = true;
@@ -2164,14 +2173,17 @@ function phoneLunch() {
     const d = addDays(startOfDay(new Date()), i), key = iso(d);
     if (!isSchoolDayFor(d, key)) continue;
     shown++;
-    out.push(el('section', { class: 'ph-day' },
+    out.push(el('section', { class: 'ph-day ph-lday' },
       el('h3', {}, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${WD[d.getDay()]} ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}`),
       KIDS.map(k => {
-        const pick = (lunch[key] && lunch[key][k]) || '';
+        // one button per kid, same as the kitchen: tap to go not set → school lunch → bring → not set
+        const pick = (lunch[key] && lunch[key][k]) || null, name = nameOf(k);
         const menu = (menus[key] && menus[key][schoolOf(k)]) || 'School lunch';
-        const opt = (val, label) => el('button', { type: 'button', class: 'ph-seg' + (pick === val ? ' on' : '') + (val ? '' : ' none'), onclick: () => setLunch(key, k, val) }, label);
-        return el('div', { class: 'ph-lunch', style: css(k) }, el('span', { class: 'nchip' }, nameOf(k)),
-          el('div', { class: 'ph-segs' }, opt('', 'Not set'), opt('buy', menu), opt('bring', 'Bring')));
+        const next = { null: 'buy', buy: 'bring', bring: null }[pick];
+        const what = pick === 'buy' ? `buying school lunch (${menu})` : pick === 'bring' ? 'bringing lunch' : `not chosen yet (school lunch is ${menu})`;
+        return el('div', { class: 'ph-lunch', style: css(k) }, el('span', { class: 'nchip' }, name),
+          el('button', { type: 'button', class: 'lb one ph-lb ' + (pick || 'none'), 'aria-label': `${name}: ${what}. Tap to change.`, onclick: () => setLunch(key, k, next) },
+            pick === 'bring' ? [el('span', { html: BAG }), el('span', {}, 'Bring')] : el('span', { class: 'mt2' }, menu)));
       })));
   }
   return out.length ? out : el('p', { class: 'ph-empty' }, 'No school days coming up.');
