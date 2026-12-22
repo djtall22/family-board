@@ -23,6 +23,7 @@
   --bday: #0C8491;
   --navy-text: #1B2B47;
   --weekend: #F6F7FA;
+  --div: #DADFE7;
   --btn-line: #C9D0DA;
   --off-bg: #E6E9EE;
   --off-ink: #9DA6B3;
@@ -45,6 +46,7 @@
   --meal: #1C2520;
   --bday: #129DAB;
   --weekend: #1D2430;
+  --div: #3A4352;
   --btn-line: #3B4553;
   --off-bg: #262E39;
   --off-ink: #6C7686;
@@ -101,8 +103,8 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .lc .lb.one { height: 100%; padding: 2px 3px; }
 .wodc { background: var(--weekend); }
 .wod { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; text-align: left; border: 0; border-left: 5px solid var(--c); border-radius: 7px; padding: 2px 10px; background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--ink); cursor: pointer; overflow: hidden; }
-.wod b { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wod span { font-size: 14px; line-height: 1.15; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wod b { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1.3; padding-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* room for j, p, g tails */
+.wod span { font-size: 14px; line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line; shrinks to fit (fitWords) */
 .prow .tasks { grid-row: 2; grid-column: 2; }
 .prow .adder { grid-row: 2; grid-column: 3; }
 .pname { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 6px 0 18px; }
@@ -135,11 +137,34 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .sv-list { flex: 1; min-height: 0; padding: 14px 16px; overflow-y: auto; }
 .sv-list { display: flex; flex-direction: column; }
 .sv-inner { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }   /* sits at the bottom, within Josie's reach */
+.sv-sec + .sv-sec { border-top: 1px solid var(--div); padding-top: 10px; }   /* light grey line between departments */
 .sv-sec h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .sv-sec ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 4px; }
 .sv-cart { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; padding-top: 12px; border-top: 2px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--muted); }
 .sv-empty { color: var(--muted); font-size: 24px; padding: 10px 4px; }
 .addsheet { position: absolute; inset: 0; z-index: 10; background: rgba(10,14,20,.55); }
+/* store chips: a colored dot plus the name; "Any store" is faint */
+.store { --sc: #8A94A6; flex: none; align-self: center; display: inline-flex; align-items: center; gap: 7px; max-width: 46%; border: 2px solid color-mix(in srgb, var(--sc) 55%, var(--line)); background: color-mix(in srgb, var(--sc) 12%, var(--card)); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; position: relative; }
+.store i, .sp-btn i { width: 11px; height: 11px; border-radius: 50%; background: var(--sc); flex: none; }
+.store.any { border-style: dashed; background: none; color: var(--muted); font-weight: 600; }
+.store.any i { background: none; border: 2px solid var(--sc); width: 7px; height: 7px; }
+.store[data-store="Whole Foods"], .sp-btn[data-store="Whole Foods"], .ph-atbtn[data-store="Whole Foods"], .ph-storeopt[data-store="Whole Foods"] { --sc: #2E7D32; }
+.store[data-store="N&K Prime"], .sp-btn[data-store="N&K Prime"], .ph-atbtn[data-store="N&K Prime"], .ph-storeopt[data-store="N&K Prime"] { --sc: #8E2430; }
+.store[data-store="Trader Joe's"], .sp-btn[data-store="Trader Joe's"], .ph-atbtn[data-store="Trader Joe's"], .ph-storeopt[data-store="Trader Joe's"] { --sc: #D32F2F; }
+.store[data-store="Stop & Shop"], .sp-btn[data-store="Stop & Shop"], .ph-atbtn[data-store="Stop & Shop"], .ph-storeopt[data-store="Stop & Shop"] { --sc: #6A3FB5; }
+.store[data-store="Costco"], .sp-btn[data-store="Costco"], .ph-atbtn[data-store="Costco"], .ph-storeopt[data-store="Costco"] { --sc: #1565C0; }
+.task.done .store { opacity: .6; }
+.sv-sec .task { align-items: center; }
+.sv-sec .task .tick { flex: 1; min-width: 0; }
+.sv-sec .store { margin-left: 6px; font-size: 19px; padding: 6px 13px; max-width: 48%; }
+.sp-card { top: 160px; }
+.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sp-btn { --sc: #8A94A6; display: flex; align-items: center; gap: 14px; height: 84px; padding: 0 22px; border: 3px solid color-mix(in srgb, var(--sc) 50%, var(--line)); border-radius: 18px; background: color-mix(in srgb, var(--sc) 10%, var(--card)); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 28px; cursor: pointer; text-align: left; }
+.sp-btn i { width: 18px; height: 18px; }
+.sp-btn.on { border-color: var(--sc); background: var(--sc); color: #fff; }
+.sp-btn.on i { background: #fff; }
+.as-row.one { grid-template-columns: 1fr; }
+.as-stores .as-chip { padding: 8px 16px; font-size: 20px; }
 .addsheet[hidden] { display: none; }
 .as-card { position: absolute; left: 40px; right: 40px; top: 70px; background: var(--card); color: var(--ink); border-radius: 26px; padding: 26px 28px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 18px; border-top: 10px solid var(--c, var(--navy)); }
 .as-title { display: flex; align-items: center; gap: 14px; margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 34px; }
@@ -218,9 +243,10 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .fc-t { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; line-height: 1.1; }
 .fc-p { font-size: 12px; font-weight: 700; white-space: nowrap; line-height: 1.1; }
 /* Today's hourly chance of rain or snow, left of each hour label */
-.hp { position: absolute; left: 6px; transform: translateY(-50%); display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--muted); opacity: .75; font-variant-numeric: tabular-nums; }
-.hp svg { width: 11px; height: 11px; }
-.hp.wet { color: #3B8FE0; opacity: 1; font-size: 15px; }
+.hp { position: absolute; left: 4px; transform: translateY(-50%); display: flex; align-items: center; gap: 2px; font-size: 17px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hp svg { width: 14px; height: 14px; }
+.hp.wet { color: #3B8FE0; font-size: 18px; }
+:root[data-theme="dark"] .hp.wet { color: #7DB8F5; }
 .gutter.away .hp { display: none; }
 .rl { display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; text-align: right; line-height: 1.1; border-bottom: 1px solid var(--line); }
 .rl.meal { background: var(--meal); }
@@ -294,6 +320,14 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .lockscreen[hidden], .pad[hidden] { display: none; }
 .lk-time { font-family: var(--font-display); font-weight: 800; font-size: 190px; line-height: 1; letter-spacing: -4px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .lk-date { font-size: 50px; font-weight: 700; color: var(--muted); }
+.lk-wx { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 26px; color: var(--ink); }
+.lk-wx[hidden] { display: none; }
+.lk-wx-now { display: flex; align-items: center; gap: 22px; }
+.lk-wx-now svg { width: 110px; height: 110px; }
+.lk-wx-now b { font-family: var(--font-display); font-weight: 800; font-size: 110px; line-height: 1; letter-spacing: -2px; }
+.lk-wx-now span { font-size: 44px; font-weight: 700; color: var(--muted); max-width: 300px; line-height: 1.1; }
+.lk-wx-sub { display: flex; align-items: center; gap: 6px; font-size: 36px; font-weight: 700; color: var(--muted); }
+.lk-wx-sub svg { width: 28px; height: 28px; }
 .lk-hint { margin-top: 70px; display: flex; align-items: center; border: 2px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 18px 34px; font-size: 28px; font-weight: 700; cursor: pointer; }
 .pad { position: absolute; inset: 0; z-index: 21; background: rgba(10,14,20,.6); display: grid; place-items: center; }
 .pad-box { width: 560px; box-sizing: border-box; background: var(--card); border-radius: 32px; padding: 40px 40px 26px; display: flex; flex-direction: column; align-items: center; gap: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -384,6 +418,34 @@ body.phone #stage { display: none; }
 .ph-x { border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; padding: 4px; }
 .ph-addside { align-self: flex-start; margin-left: 92px; font-size: 15px; padding: 4px 6px; }
 .rbook { display: inline-block; vertical-align: -3px; margin-right: 4px; opacity: .75; }
+.ph-store { font-size: 13px; padding: 4px 9px; gap: 5px; max-width: 38%; }
+.ph-store i { width: 8px; height: 8px; }
+.ph-store select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; cursor: pointer; }
+.ph-add .ph-store { max-width: 34%; align-self: stretch; border-radius: 12px; }
+.ph-shoprow { display: flex; gap: 8px; }
+.ph-shoprow .ph-atbtn { flex: 1; min-width: 0; }
+.ph-recbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--btn-line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.ph-recbtn svg { width: 16px; height: 16px; }
+.ph-sheet.tall { max-height: 88vh; overflow-y: auto; }
+.ph-paste { resize: vertical; min-height: 120px; font-size: 17px; line-height: 1.35; }
+.ph-rmsg { margin: 0; font-size: 15px; font-weight: 600; color: #C42B2B; }
+:root[data-theme="dark"] .ph-rmsg { color: #FF8A80; }
+.ph-rlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--div); }
+.ph-ritem { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--div); padding: 4px 0; }
+.ph-rtick { flex: none; background: none; border: 0; padding: 8px 10px 8px 2px; cursor: pointer; --c: var(--navy); }
+.ph-rtick .box { width: 26px; height: 26px; }
+.ph-ritem.on .ph-rtick .box { background: var(--c); }
+:root[data-theme="dark"] .ph-ritem.on .ph-rtick .box { background: color-mix(in srgb, var(--navy-text) 70%, white); }
+:root[data-theme="dark"] .ph-ritem.on .ph-rtick .box path { stroke: #0E1420; }
+.ph-rtext { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ph-rname { font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); background: none; border: 0; border-bottom: 1px dashed transparent; padding: 2px 0; min-width: 0; }
+.ph-rname:focus { outline: none; border-bottom-color: var(--btn-line); }
+.ph-ritem:not(.on) .ph-rname { color: var(--muted); font-weight: 600; }
+.ph-rtext small { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-rstore { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--muted); }
+.ph-rstore .ph-store { max-width: none; font-size: 15px; padding: 7px 12px; }
+.ph-addbtn[disabled] { opacity: .5; }
+.ph-tolist { color: var(--navy-text); font-weight: 800; }
 .ph-hint { margin: 18px 4px 0; text-align: center; font-size: 14px; color: var(--muted); }
 .ph-clear { align-self: center; margin: 56px 0 8px; border: 2px solid var(--btn-line); background: none; color: var(--muted); border-radius: 12px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .ph-add { display: flex; gap: 8px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0 8px; }
@@ -427,6 +489,33 @@ body.phone #stage { display: none; }
 .ph-tab { border-radius: 14px; border: 2px solid transparent; }
 .ph-tab.on { color: var(--navy-text); border-color: var(--navy-text); background: color-mix(in srgb, var(--navy-text) 12%, transparent); }
 .ph-aisle { display: flex; flex-direction: column; gap: 6px; }
+.ph-shophead { position: sticky; top: 0; z-index: 2; background: var(--bg); margin: -4px -14px 0; padding: 4px 14px 8px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--div); }
+.ph-shophead .ph-add { position: static; padding: 0; }
+/* the list looks like the kitchen screen's: one card, departments split by a thin grey line */
+.ph-shopcard { background: var(--card); border-radius: 16px; box-shadow: 0 1px 2px var(--shadow); overflow: hidden; }
+.ph-shopcard .ph-aisle { gap: 0; }
+.ph-shopcard .ph-aisle + .ph-aisle { border-top: 1px solid var(--div); }
+.ph-shopcard .ph-aisle h4 { margin: 0; padding: 10px 14px 0; }
+.ph-shopcard .ph-list { background: none; box-shadow: none; border-radius: 0; padding: 0 0 4px; }
+.ph-shopcard .ph-item { border-bottom: 0; }
+.ph-shopcard .ph-tick { padding: 8px 14px; }
+.ph-shopcard .ph-item .del { padding: 6px 14px; }
+/* "Shopping at" button and its pop-up list */
+.ph-atbtn { --sc: #4A5568; display: flex; align-items: center; gap: 8px; width: 100%; border: 2px solid var(--btn-line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 8px 12px; font: inherit; font-size: 16px; cursor: pointer; text-align: left; }
+.ph-atbtn.on { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 12%, var(--card)); }
+.ph-at-lbl { font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ph-at-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ph-atbtn > span { white-space: nowrap; }
+.ph-at-name i, .ph-storeopt i { width: 11px; height: 11px; border-radius: 50%; background: var(--sc); flex: none; }
+.ph-at-n { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--muted); }
+.ph-at-chev { font-size: 14px; color: var(--muted); }
+.ph-storelist { display: flex; flex-direction: column; gap: 8px; }
+.ph-storeopt { --sc: #4A5568; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; border: 2px solid color-mix(in srgb, var(--sc) 45%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--sc) 8%, var(--card)); color: var(--ink); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; text-align: left; }
+.ph-storeopt b { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--muted); }
+.ph-storeopt.on { background: var(--sc); border-color: var(--sc); color: #fff; }
+.ph-storeopt.on i { background: #fff; }
+.ph-storeopt.on b { color: #fff; opacity: .85; }
+.ph-atnote { font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 4px; }
 .ph-aisle h4 { margin: 4px 4px 0; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ph-date { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .ph-theme { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--btn-line); background: none; color: var(--muted); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -491,6 +580,7 @@ body.phone .setup-go { height: 60px; font-size: 24px; }
   <div class="lockscreen" id="lockScreen" role="dialog" aria-label="Screen locked" hidden>
     <div class="lk-time" id="lkTime"></div>
     <div class="lk-date" id="lkDate"></div>
+    <div class="lk-wx" id="lkWx" hidden></div>
     <button class="lk-hint" type="button" id="unlockBtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="26" height="26" style="vertical-align:-3px;margin-right:6px"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Tap to unlock</button>
   </div>
 
@@ -553,7 +643,7 @@ function el(tag, props = {}, ...kids) {
     else if (k === 'style') n.style.cssText = v;
     else if (k === 'html') n.innerHTML = v;
     else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else n.setAttribute(k, v);
+    else if (v != null && v !== false) n.setAttribute(k, v);   // null or false leaves the attribute off
   }
   for (const c of kids.flat()) {
     if (c == null || c === false) continue;
@@ -609,7 +699,7 @@ async function api(action, extra = {}) {
 
 /* ---------- State (filled from the helper; last copy kept for offline starts) ---------- */
 let PEOPLE = [], WHO = {}, KIDS = [];
-let events = [], todos = [], shop = [], lunch = {}, meals = {}, menus = {}, occasions = [];
+let events = [], todos = [], shop = [], lunch = {}, meals = {}, menus = {}, occasions = [], pantry = null;
 let localVer = 0, lastOk = 0, refreshTimer = 0;
 let outbox = load('fb.outbox', []), flushing = false, retryTimer = 0, retryMs = 3000, offline = false;
 
@@ -625,6 +715,7 @@ function applyData(d) {
   meals = d.meals || {};
   menus = d.menus || {};
   occasions = d.occasions || [];
+  pantry = d.pantry || null;
   const place = d.weather || null;
   if (JSON.stringify(place) !== JSON.stringify(wxPlace)) { wxPlace = place; fetchWeather(); }
 }
@@ -712,7 +803,7 @@ function replayInto(st, { action, payload: r }) {
   const upd = (list, fields) => { const x = list.find(i => i.id === r.id); if (x) fields.forEach(f => { if (r[f] !== undefined) x[f] = r[f]; }); };
   switch (action) {
     case 'shop.add': if (!shop.some(i => i.id === r.id)) shop.push({ ...r }); break;
-    case 'shop.update': upd(shop, ['text', 'done']); break;
+    case 'shop.update': upd(shop, ['text', 'done', 'store']); break;
     case 'shop.delete': shop = shop.filter(i => i.id !== r.id); break;
     case 'shop.clearDone': shop = shop.filter(i => !i.done); break;
     case 'todo.add': if (!todos.some(i => i.id === r.id)) todos.push({ ...r }); break;
@@ -769,6 +860,20 @@ function addControl(placeholder, onAdd, tag = 'div') {
    Sits on the top half of the screen so the Android keyboard can come up underneath without covering it.
    Return (or Add) saves and clears the box for the next one; Done closes. */
 let sheetTimer = 0;
+function openStorePicker(id) {
+  const item = shop.find(x => x.id === id); if (!item) return;
+  markTouch(); shopIdle();
+  const sheet = $('#addSheet');
+  sheet.style.setProperty('--c', 'var(--navy)');
+  sheet.replaceChildren(el('div', { class: 'as-card sp-card' },
+    el('h2', { class: 'as-title' }, `Where do we get “${item.text}”?`),
+    el('div', { class: 'sp-grid' }, STORES.map(st => el('button', { type: 'button', class: 'sp-btn' + ((item.store || '') === st ? ' on' : ''), 'data-store': st,
+      onclick: () => { closeAddSheet(); setStore(id, st); } }, el('i', {}), storeName(st)))),
+    el('div', { class: 'as-row one' }, el('button', { type: 'button', class: 'as-done', onclick: closeAddSheet }, 'Cancel'))));
+  sheet.onclick = e => { if (e.target === sheet) closeAddSheet(); };
+  sheet.hidden = false;
+  clearTimeout(sheetTimer); sheetTimer = setTimeout(closeAddSheet, 60000);
+}
 function closeAddSheet() {
   clearTimeout(sheetTimer);
   const a = document.activeElement; if (a && a.blur) a.blur();
@@ -784,7 +889,12 @@ function openAddSheet({ who = null, shop: forShop = false }) {
     placeholder: forShop ? 'What do we need?' : 'What needs doing?', 'aria-label': forShop ? 'Shopping item' : `To-do for ${nameOf(who)}` });
   const note = el('div', { class: 'as-added', 'aria-live': 'polite' });
   const doneBtn = el('button', { type: 'button', class: 'as-done', onclick: closeAddSheet }, 'Cancel');
-  let dueRow = null, dateText = null, dateChip = null;
+  let dueRow = null, dateText = null, dateChip = null, storeRow = null, store = '';
+  if (forShop) {
+    storeRow = el('div', { class: 'as-due as-stores' }, el('span', {}, 'Store'),
+      STORES.map(st => el('button', { type: 'button', class: 'as-chip' + (st ? '' : ' on'), 'data-store': st,
+        onclick: () => { store = st; storeRow.querySelectorAll('.as-chip').forEach(b => b.classList.toggle('on', b.dataset.store === st)); idle(); inp.focus(); } }, storeName(st))));
+  }
   const mark = () => {
     if (!dueRow) return;
     dueRow.querySelectorAll('.as-chip[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === String(due)));
@@ -802,7 +912,7 @@ function openAddSheet({ who = null, shop: forShop = false }) {
   const submit = e => {
     e.preventDefault(); idle();
     const v = inp.value.trim(); if (!v) { inp.focus(); return; }
-    if (forShop) addShop(v); else addTodo(who, v, due);
+    if (forShop) addShop(v, store); else addTodo(who, v, due);
     added.push(v); inp.value = ''; inp.focus();
     note.textContent = 'Added ' + added.slice(-3).join(' · ');
     doneBtn.textContent = 'Done';
@@ -811,7 +921,7 @@ function openAddSheet({ who = null, shop: forShop = false }) {
   sheet.style.setProperty('--c', forShop ? 'var(--navy)' : colorOf(who));
   sheet.replaceChildren(el('form', { class: 'as-card', onsubmit: submit },
     el('h2', { class: 'as-title' }, forShop ? 'Add to the shopping list' : ['Add a to-do for', el('span', { class: 'tag' }, nameOf(who))]),
-    inp, dueRow, note,
+    inp, dueRow, storeRow, note,
     el('div', { class: 'as-row' }, doneBtn, el('button', { type: 'submit', class: 'as-add' }, 'Add'))));
   sheet.onclick = e => { if (e.target === sheet) closeAddSheet(); };
   sheet.hidden = false;
@@ -1027,6 +1137,7 @@ function renderCalendar() {
             onclick: ev => { ev.stopPropagation(); openWord(k, w); } },
           el('b', {}, w[0]), el('span', {}, w[1])));
         lunchGrids[k].append(cell);
+        requestAnimationFrame(() => fitWords(cell));
         return;
       }
       const cell = el('div', { class: 'lc' + tcol + wk(d) });
@@ -1309,6 +1420,13 @@ const WORD_BANDS = {
       ['torpor', 'sluggish inactivity'], ['turpitude', 'wickedness'], ['vituperative', 'bitter and abusive in speech'], ['welter', 'a confused mass'],
       ['zeitgeist', 'the spirit of a particular time']]
 };
+/* Each weekend word's definition stays on one line, shrinking (down to 11px) to fit the cell */
+function fitWords(root) {
+  root.querySelectorAll('.wod span').forEach(sp => {
+    let size = 14; sp.style.fontSize = size + 'px';
+    while (sp.scrollWidth > sp.clientWidth + 1 && size > 11) { size -= 0.5; sp.style.fontSize = size + 'px'; }
+  });
+}
 function wordFor(kid, satKey) {
   const lvl = WHO[kid] && WHO[kid].words;
   if (!lvl) return null;
@@ -1388,8 +1506,25 @@ function deleteShop(id) {
   shop = shop.filter(x => x.id !== id); send('shop.delete', { id }); renderShop();
   remember(`Removed “${copy.text}”`, () => { shop.push({ ...copy }); send('shop.add', copy); renderShop(); });
 }
-function addShop(text) {
-  const s = { id: 's' + uid(), text, done: false };
+/* ---------- Stores: each shopping item can say where to buy it ("" = any store) ---------- */
+const STORES = ['', 'Whole Foods', 'N&K Prime', "Trader Joe's", 'Stop & Shop', 'Costco'];
+const storeName = st => st || 'Any store';
+function setStore(id, store) {
+  const s = shop.find(x => x.id === id); if (!s || (s.store || '') === store) return;
+  const was = s.store || '';
+  s.store = store; send('shop.update', { id, store }); renderShop();
+  remember(`“${s.text}” → ${storeName(store)}`, () => {
+    const x = shop.find(y => y.id === id); if (!x) return;
+    x.store = was; send('shop.update', { id, store: was }); renderShop();
+  });
+}
+function storeChip(item, onPick) {
+  return el('button', { type: 'button', class: 'store' + (item.store ? '' : ' any'), 'data-store': item.store || '',
+    'aria-label': `Store for ${item.text}: ${storeName(item.store)}. Change.`, onclick: e => { e.stopPropagation(); onPick(); } },
+    el('i', {}), storeName(item.store));
+}
+function addShop(text, store = '') {
+  const s = { id: 's' + uid(), text, done: false, store };
   shop.push(s); send('shop.add', s); renderShop();
   remember(`Added “${text}”`, () => { shop = shop.filter(x => x.id !== s.id); send('shop.delete', { id: s.id }); renderShop(); });
 }
@@ -1397,7 +1532,11 @@ function renderShop() {
   if (PHONE) { renderPhone(); return; }
   const toBuy = shop.filter(i => !i.done), got = shop.filter(i => i.done);
   const sections = list => byAisle(list).map(([name, items]) => el('section', { class: 'sv-sec' }, el('h3', {}, name),
-    el('ul', { class: 'tasks' }, items.map(item => taskRow(item, () => toggleShop(item.id), () => deleteShop(item.id))))));
+    el('ul', { class: 'tasks' }, items.map(item => {
+      const li = taskRow(item, () => toggleShop(item.id), () => deleteShop(item.id));
+      li.insertBefore(storeChip(item, () => openStorePicker(item.id)), li.querySelector('.del'));
+      return li;
+    }))));
   const box = $('#shopScroll'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   $('#shopGrid').replaceChildren(
     ...(toBuy.length ? sections(toBuy) : [el('div', { class: 'sv-empty' }, 'Nothing to buy')]),
@@ -1497,6 +1636,29 @@ function tickLock() {
   const now = new Date();
   $('#lkTime').textContent = `${now.getHours() % 12 || 12}:${pad(now.getMinutes())}`;
   $('#lkDate').textContent = `${WD[now.getDay()]}, ${MO[now.getMonth()]} ${now.getDate()}`;
+  // current conditions, from the same forecast the board uses
+  const box = $('#lkWx'), d = wxFresh() && (wx.daily[iso(now)] || {});
+  box.hidden = !wxFresh();
+  if (wxFresh()) box.innerHTML = `<div class="lk-wx-now">${wxIcon(wx.now.code, wx.now.isDay)}<b>${wx.now.t}°</b><span>${wxWords(wx.now.code)}</span></div>` +
+    (d.hi != null ? `<div class="lk-wx-sub">High ${d.hi}° · Low ${d.lo}°${d.pop != null ? ` · ${DROP}${d.pop}%` : ''}</div>` : '');
+}
+function wxWords(code) {   // plain words for the weather code
+  if (code === 0) return 'Clear';
+  if (code === 1) return 'Mostly clear';
+  if (code === 2) return 'Partly cloudy';
+  if (code === 3) return 'Cloudy';
+  if (code === 45 || code === 48) return 'Fog';
+  if (code >= 51 && code <= 57) return 'Drizzle';
+  if (code === 61 || code === 80) return 'Light rain';
+  if (code === 63 || code === 81) return 'Rain';
+  if (code === 65 || code === 82) return 'Heavy rain';
+  if (code === 66 || code === 67) return 'Freezing rain';
+  if (code === 71 || code === 85) return 'Light snow';
+  if (code === 73) return 'Snow';
+  if (code === 75 || code === 86) return 'Heavy snow';
+  if (code === 77) return 'Snow grains';
+  if (code >= 95) return 'Thunderstorms';
+  return '';
 }
 function drawDots() { $('#padDots').replaceChildren(...[0, 1, 2, 3].map(i => el('i', { class: i < pinEntry.length ? 'on' : '' }))); }
 function openPad(mode) {
@@ -1568,6 +1730,7 @@ $('#setupForm').addEventListener('submit', async e => {
     $('#setup').hidden = true;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     refresh();
+    openPendingRecipe();
   } catch (err) {
     cfg = before;
     $('#setupMsg').textContent = err.helper ? 'That key wasn\'t accepted. Check it and try again.' : 'Can\'t reach the helper. Check the Wi-Fi and the helper address.';
@@ -1575,6 +1738,134 @@ $('#setupForm').addEventListener('submit', async e => {
     btn.disabled = false;
   }
 });
+
+/* ---------- Recipe ingredients → shopping items ----------
+   "2 cups finely chopped yellow onion (about 1 large)" → "Yellow onion" */
+const ING_UNITS = 'cups?|c\\.|tablespoons?|tbsps?\\.?|tbs\\.?|T\\.|teaspoons?|tsps?\\.?|t\\.|ounces?|oz\\.?|fl\\.? oz\\.?|pounds?|lbs?\\.?|grams?|g\\.?|kilograms?|kg\\.?|milliliters?|ml\\.?|liters?|litres?|l\\.|quarts?|qts?\\.?|pints?|pts?\\.?|gallons?|cloves?|cans?|jars?|packages?|pkgs?\\.?|boxes|box|bags?|bottles?|sticks?|bunch(?:es)?|heads?|pinch(?:es)?|dash(?:es)?|sprigs?|slices?|pieces?|handfuls?|stalks?|ribs?|fillets?|containers?|cartons?|envelopes?|sheets?|leaves|knobs?|inch(?:es)?|"';
+const ING_SIZES = 'large|medium|small|extra-large|jumbo|whole|heaping|level|scant|generous|big';
+const ING_PREP = 'finely|coarsely|roughly|thinly|thickly|freshly|lightly|very|well|chopped|minced|diced|sliced|grated|shredded|peeled|crushed|cubed|halved|quartered|trimmed|rinsed|drained|softened|melted|beaten|divided|packed|sifted|toasted|cooked|uncooked|torn|julienned|zested|juiced|cold|warm|room-temperature|room temperature|fresh|dried|frozen|thawed|boneless|skinless|skin-on|bone-in|pitted|seeded|deveined|unsalted|salted|ripe|optional|plus more|for serving|for garnish|to taste|as needed';
+function cleanIngredient(line) {
+  let t = String(line || '').replace(/\s+/g, ' ').trim();
+  if (!t || /:$/.test(t) || /^(ingredients?|for the .*|directions|method|instructions)$/i.test(t)) return '';
+  t = t.replace(/^[\s•·\-–—*▢□☐✓✔]+/, '');                                  // bullets and checkboxes
+  t = t.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ');             // (about 2 cups), (14-ounce)
+  t = t.replace(/\b(?:boneless|skinless|skin-on|bone-in)\b,?/gi, ' ').replace(/\bfreshly ground\b/gi, ' ');
+  t = t.split(/,|;| — | – /).map(x => x.trim()).find(x => /[a-z]{3}/i.test(x.replace(new RegExp(`\\b(?:${ING_PREP})\\b`, 'gi'), ''))) || '';   // ", finely chopped"
+  t = t.replace(/\b(for serving|for garnish|to taste|as needed|plus more.*|or more.*|if desired|optional)\b.*$/i, '');
+  const num = '(?:\\d+(?:[.,/]\\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞]|(?:a few|a|an|one|two|three|four|five|six|eight|ten|twelve|several|about|approximately|scant|heaping)\\b|approx\\.)';
+  const lead = new RegExp(`^(?:${num}[\\s-]*)+(?:(?:to|or|-|–)\\s*(?:${num}[\\s-]*)+)?`, 'i');
+  for (let i = 0; i < 3; i++) {                                              // "1 1/2", "2 to 3", "1 (14-ounce) can"
+    t = t.replace(lead, '').trim();
+    t = t.replace(new RegExp(`^(?:${ING_SIZES})\\b\\s*`, 'i'), '').trim();
+    t = t.replace(new RegExp(`^(?:${ING_UNITS})(?=\\s|$)\\s*(?:of\\s+)?`, 'i'), '').trim();
+  }
+  t = t.replace(new RegExp(`\\b(?:${ING_PREP})\\b`, 'gi'), ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(?:of|and|or)\s+/i, '').replace(/\s+(?:and|or)$/i, '');
+  t = t.split(/\s+or\s+/i)[0].trim();                                       // "butter or margarine" → "butter"
+  t = t.replace(/[.\s]+$/, '');
+  if (!t || t.length < 2 || /^\d/.test(t)) return '';
+  return t[0].toUpperCase() + t.slice(1);
+}
+const ingKey = t => singular(String(t).toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim());
+
+/* Pantry staples start unchecked when a recipe calls for them. The list lives in the sheet
+   (Settings tab, "Pantry staples"); this is the fallback until that row exists. */
+const DEFAULT_PANTRY = ['salt', 'kosher salt', 'sea salt', 'flaky salt', 'black pepper', 'pepper', 'olive oil', 'extra-virgin olive oil', 'vegetable oil', 'canola oil', 'neutral oil', 'water', 'ice', 'cooking spray'];
+function isPantry(name) {
+  const set = new Set((pantry || DEFAULT_PANTRY).map(ingKey));
+  return String(name).split(/\s+and\s+/i).every(part => set.has(ingKey(part)));
+}
+/* Turns recipe lines into checklist rows: pantry staples and things already on the list start unchecked */
+function recipeRows(lines) {
+  const onList = new Set(shop.filter(x => !x.done).map(x => ingKey(x.text)));
+  const seen = new Set(), rows = [];
+  lines.forEach(line => {
+    const name = cleanIngredient(line); if (!name) return;
+    const k = ingKey(name); if (seen.has(k)) return; seen.add(k);
+    const note = onList.has(k) ? 'Already on the list' : isPantry(name) ? 'Pantry staple' : '';
+    rows.push({ line, name, on: !note, note });
+  });
+  return rows;
+}
+function addShopMany(names, store) {
+  const added = names.map(text => ({ id: 's' + uid(), text, done: false, store }));
+  added.forEach(s => { shop.push(s); send('shop.add', s); });
+  renderShop();
+  remember(`Added ${added.length} item${added.length > 1 ? 's' : ''}`, () => {
+    const ids = new Set(added.map(s => s.id));
+    shop = shop.filter(x => !ids.has(x.id)); added.forEach(s => send('shop.delete', { id: s.id })); renderShop();
+  });
+}
+/* Phone: "Add from a recipe". Step 1: paste a recipe link or ingredient lines. Step 2: check what to buy. */
+function phoneRecipe(start = {}) {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const st = { step: 1, text: start.url || '', busy: false, msg: '', name: start.name || '', rows: [], store: phoneShopStore || '' };
+  const close = () => { phoneSheet = null; renderPhone(); };
+  const draw = () => { const a = document.activeElement; if (a && a.blur) a.blur(); phoneSheet = sheet; renderPhone(); };
+  const go = async () => {
+    const text = st.text.trim(); if (!text) return;
+    const link = (text.match(/https?:\/\/\S+/i) || [])[0];
+    if (link && text.replace(link, '').trim().split('\n').filter(x => x.trim()).length < 2) {   // a link (maybe with a page title around it)
+      st.busy = true; st.msg = ''; draw();
+      try {
+        const r = await api('recipe.read', { url: link });
+        st.name = st.name || r.name; st.rows = recipeRows(r.ingredients); st.step = 2;
+      } catch (e) {
+        st.msg = e.helper ? `Couldn't read that page (${e.message}).` : 'Can\'t reach the helper right now.';
+        st.msg += ' Instead, copy the ingredient lines from the page (or from a screenshot: touch and hold the text, then Copy) and paste them here.';
+        st.text = '';
+      }
+      st.busy = false;
+    } else {
+      st.rows = recipeRows(text.split(/\n+/)); st.step = 2;
+      if (!st.rows.length) { st.step = 1; st.msg = 'No ingredients found. Paste one ingredient per line.'; }
+    }
+    draw();
+  };
+  const sheet = () => {
+    if (st.step === 1) {
+      const ta = el('textarea', { class: 'ph-input ph-paste', rows: '5', placeholder: 'Paste a recipe link, or ingredient lines (one per line)', 'aria-label': 'Recipe link or ingredients' });
+      ta.value = st.text; ta.addEventListener('input', () => { st.text = ta.value; });
+      if (start.url && !st.tried) { st.tried = true; setTimeout(go, 0); }
+      return el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+        el('div', { class: 'ph-sheet tall' },
+          el('h2', {}, st.name ? `Ingredients for ${st.name}` : 'Add from a recipe'),
+          st.busy ? el('p', { class: 'ph-hint left' }, 'Reading the recipe…') : ta,
+          st.msg ? el('p', { class: 'ph-rmsg' }, st.msg) : el('p', { class: 'ph-hint left' }, 'Tip: in the NYT Cooking app or Safari, tap Share, then Copy Link. For a cookbook or screenshot, touch and hold the text in the photo and copy it.'),
+          el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel'),
+            el('button', { type: 'button', class: 'ph-addbtn', disabled: st.busy ? '' : null, onclick: go }, 'Next'))));
+    }
+    const count = st.rows.filter(r => r.on).length;
+    const pick = phoneStoreSelect(st.store, v => { st.store = v; }, 'Store for these items');
+    return el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+      el('div', { class: 'ph-sheet tall' },
+        el('h2', {}, st.name || 'Ingredients'),
+        el('p', { class: 'ph-hint left' }, 'Uncheck what you already have. Tap a name to fix it.'),
+        el('ul', { class: 'ph-rlist' }, st.rows.map(r => {
+          const nameBox = el('input', { type: 'text', class: 'ph-rname', value: r.name, maxlength: '120', 'aria-label': 'Item name' });
+          nameBox.addEventListener('input', () => { r.name = nameBox.value; });
+          return el('li', { class: 'ph-ritem' + (r.on ? ' on' : '') },
+            el('button', { type: 'button', class: 'ph-rtick', 'aria-pressed': String(r.on), 'aria-label': (r.on ? 'Don\'t add ' : 'Add ') + r.name,
+              onclick: () => { r.on = !r.on; draw(); }, html: `<span class="box">${r.on ? CHECK : ''}</span>` }),
+            el('div', { class: 'ph-rtext' }, nameBox, el('small', {}, r.note ? `${r.note} · ${r.line}` : r.line)));
+        })),
+        el('div', { class: 'ph-rstore' }, el('span', {}, 'Buy at'), pick),
+        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: () => { st.step = 1; st.msg = ''; draw(); } }, 'Back'),
+          el('button', { type: 'button', class: 'ph-addbtn', disabled: count ? null : '', onclick: () => {
+            const names = st.rows.filter(r => r.on && r.name.trim()).map(r => r.name.trim());
+            phoneSheet = null; if (names.length) addShopMany(names, st.store); phoneGo('shop');
+          } }, `Add ${count} item${count === 1 ? '' : 's'}`))));
+  };
+  draw();
+}
+// The iPhone Share button shortcut opens the board with ?recipe=<link>
+const pendingRecipe = new URLSearchParams(location.search).get('recipe');
+function openPendingRecipe() {
+  if (!PHONE || !pendingRecipe || !cfg.key || openPendingRecipe.done) return;
+  openPendingRecipe.done = true;
+  history.replaceState(null, '', location.pathname);
+  phoneGo('shop'); phoneRecipe({ url: pendingRecipe });
+}
 
 /* ======================================================================
    Phone version: the same page on a narrow screen (your iPhones) shows
@@ -1606,13 +1897,14 @@ function renderPhone() {
   const typing = isTyping() && !phoneSheet;
   if (typing && phoneTab === 'shop' && document.activeElement.closest('.ph-add') && $('#phShopList')) {
     $('#phShopList').replaceChildren(...phoneShopLists());   // keep the box and keyboard; just refresh the list
+    if ($('#phFilter')) $('#phFilter').replaceWith(phoneStoreFilter());
     const badge = $('.ph-tab i'), n = shop.filter(x => !x.done).length;
     if (badge) badge.textContent = n;
     syncStatus();
     return;
   }
   if (typing) return;   // don't redraw under someone's thumb; the next refresh catches up
-  if (phoneSheet && document.activeElement && document.activeElement.closest('.ph-sheet-wrap') && $('#phone .ph-body')) {
+  if (phoneSheet && document.activeElement && document.activeElement.matches('input, textarea') && document.activeElement.closest('.ph-sheet-wrap') && $('#phone .ph-body')) {
     $('#phone .ph-body').replaceChildren(...[].concat(({ shop: phoneShop, todo: phoneTodos, lunch: phoneLunch, meals: phoneMeals })[phoneTab]()).filter(Boolean));
     syncStatus();
     return;
@@ -1694,16 +1986,59 @@ function byAisle(items) {
 
 function phoneShop() {
   const inp = el('input', { type: 'text', class: 'ph-input', placeholder: 'Add an item', enterkeyhint: 'done', maxlength: '200', 'aria-label': 'Add an item' });
-  const form = el('form', { class: 'ph-add', onsubmit: e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; addShop(v); inp.focus(); } },
-    inp, el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'));
-  return [form, el('div', { id: 'phShopList', class: 'ph-shoplist' }, ...phoneShopLists())];
+  const pick = phoneStoreSelect(phoneAddStore, st => { phoneAddStore = st; }, 'Store for new items');   // stays set, so several Costco items in a row is easy
+  const form = el('form', { class: 'ph-add', onsubmit: e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; addShop(v, phoneAddStore); inp.focus(); } },
+    inp, pick, el('button', { type: 'submit', class: 'ph-addbtn' }, 'Add'));
+  return [el('div', { class: 'ph-shophead' }, form, el('div', { class: 'ph-shoprow' }, phoneStoreFilter(),
+      el('button', { type: 'button', class: 'ph-recbtn', onclick: () => phoneRecipe(), html: BOOK + 'Recipe' }))),
+    el('div', { id: 'phShopList', class: 'ph-shoplist' }, ...phoneShopLists())];
+}
+let phoneAddStore = '';
+/* "Shopping at" filter: pick the store you're in to see only what to buy there (plus "Any store" items) */
+let phoneShopStore = load('fb.shopStore', '');
+const atStore = s => !phoneShopStore || !s.store || s.store === phoneShopStore;
+const storeCount = st => shop.filter(s => !s.done && (!st || !s.store || s.store === st)).length;
+function phoneStoreFilter() {
+  const st = phoneShopStore;
+  return el('button', { type: 'button', class: 'ph-atbtn' + (st ? ' on' : ''), id: 'phFilter', 'data-store': st, onclick: phoneStorePicker,
+      'aria-label': `Shopping at ${st || 'all stores'}. Change store.` },
+    el('span', { class: 'ph-at-lbl' }, 'At'),
+    el('span', { class: 'ph-at-name' }, el('i', {}), st || 'All stores'),
+    el('span', { class: 'ph-at-n' }, `${storeCount(st)}`),
+    el('span', { class: 'ph-at-chev', 'aria-hidden': 'true' }, '▾'));
+}
+function phoneStorePicker() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  phoneSheet = () => {
+    const close = () => { phoneSheet = null; renderPhone(); };
+    return el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+      el('div', { class: 'ph-sheet' },
+        el('h2', {}, 'Where are you shopping?'),
+        el('div', { class: 'ph-storelist' }, STORES.map(st => el('button', { type: 'button', class: 'ph-storeopt' + (phoneShopStore === st ? ' on' : ''), 'data-store': st,
+          onclick: () => { phoneShopStore = st; save('fb.shopStore', st); phoneSheet = null; renderPhone(); scrollTo(0, 0); } },
+          el('i', {}), el('span', {}, st || 'All stores'), el('b', {}, `${storeCount(st)}`)))),
+        el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel')));
+  };
+  renderPhone();
+}
+/* A store chip with the phone's own picker laid invisibly over it */
+function phoneStoreSelect(value, onChange, label) {
+  const sel = el('select', { 'aria-label': label, onchange: e => onChange(e.target.value) },
+    STORES.map(st => el('option', { value: st }, storeName(st))));
+  sel.value = value || '';
+  const txt = el('span', {}, storeName(value));
+  sel.addEventListener('change', () => { txt.textContent = storeName(sel.value); chip.dataset.store = sel.value; chip.classList.toggle('any', !sel.value); });
+  const chip = el('label', { class: 'store ph-store' + (value ? '' : ' any'), 'data-store': value || '' }, el('i', {}), txt, sel);
+  return chip;
 }
 function phoneShopLists() {
-  const toBuy = shop.filter(s => !s.done), got = shop.filter(s => s.done);
-  const grouped = list => byAisle(list).map(([name, items]) =>
-    el('section', { class: 'ph-aisle' }, el('h4', {}, name), el('ul', { class: 'ph-list' }, items.map(phoneShopRow))));
+  const here = shop.filter(atStore), hidden = shop.filter(s => !s.done && !atStore(s)).length;
+  const toBuy = here.filter(s => !s.done), got = here.filter(s => s.done);
+  const grouped = list => [el('div', { class: 'ph-shopcard' }, byAisle(list).map(([name, items]) =>
+    el('section', { class: 'ph-aisle' }, el('h4', {}, name), el('ul', { class: 'ph-list' }, items.map(phoneShopRow)))))];
   return [
-    ...(toBuy.length ? grouped(toBuy) : [el('ul', { class: 'ph-list' }, el('li', { class: 'ph-empty' }, 'Nothing to buy'))]),
+    phoneShopStore ? el('div', { class: 'ph-atnote' }, `Showing ${phoneShopStore} and Any store items` + (hidden ? ` · ${hidden} for other stores hidden` : '')) : null,
+    ...(toBuy.length ? grouped(toBuy) : [el('ul', { class: 'ph-list' }, el('li', { class: 'ph-empty' }, phoneShopStore ? `Nothing to buy at ${phoneShopStore}` : 'Nothing to buy'))]),
     got.length ? el('div', { class: 'ph-sub' }, el('span', {}, `In the cart (${got.length})`)) : null,
     ...(got.length ? grouped(got) : []),
     shop.length ? el('p', { class: 'ph-hint' }, 'Press and hold an item to fix its spelling.') : null,
@@ -1714,6 +2049,7 @@ function phoneShopRow(s) {
   return el('li', { class: 'ph-item shop' + (s.done ? ' done' : ''), style: '--c:var(--navy)' },
     longPress(el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(s.done), onclick: () => toggleShop(s.id) },
       el('span', { class: 'box', html: s.done ? CHECK : '' }), el('span', { class: 'ph-text' }, s.text)), () => phoneEditShop(s.id)),
+    phoneStoreSelect(s.store, st => setStore(s.id, st), `Store for ${s.text}`),
     s.done ? el('button', { type: 'button', class: 'del', 'aria-label': 'Remove ' + s.text, onclick: () => deleteShop(s.id) }, '×') : null);
 }
 /* Press and hold (about half a second) runs onHold instead of the normal tap. Moving the finger, as when scrolling, cancels it. */
@@ -1953,6 +2289,7 @@ function phoneDinner(key, day) {
     if (!dish) return box;
     return [box, el('div', { class: 'ph-recipe' },
       el('a', { href: dish.url, target: '_blank', rel: 'noopener', html: BOOK + (dish.exact ? 'Open recipe' : 'Find recipe') }),
+      dish.exact ? el('button', { type: 'button', class: 'ph-link ph-tolist', onclick: () => phoneRecipe({ url: dish.url, name: dish.name }) }, '🛒 Add to list') : null,
       dish.exact
         ? el('button', { type: 'button', class: 'ph-link', onclick: () => { const list = dishesOf((meals[key] || {}).Dinner); if (list[i]) list[i].token = ''; saveDinner(key, list); renderPhone(); } }, 'Remove link')
         : el('button', { type: 'button', class: 'ph-link', onclick: () => phoneRecipeLink(key, i) }, '+ Add link'))];
@@ -2007,7 +2344,7 @@ if (cached) { applyData(cached); outbox.forEach(replay); }
 renderAll();
 syncStatus();
 if (!cfg.key || location.hash === '#setup') showSetup();
-else { flush(); refresh(); }
+else { flush(); refresh(); openPendingRecipe(); }
 </script>
 </body>
 </html>
