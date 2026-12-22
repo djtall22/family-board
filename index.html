@@ -424,13 +424,12 @@ body.phone #stage { display: none; }
 .ph-plus-gap { width: 32px; }
 .ph-reclink { position: relative; align-self: stretch; text-decoration: none; color: var(--navy-text); border-radius: 10px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .ph-reclink:active { background: var(--off-bg); }
-.ph-meal.side .ph-reclink { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 .ph-reclink.linked::after { content: ''; position: absolute; right: 1px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--navy-text); box-shadow: 0 0 0 2px var(--card); }   /* dot = has its own recipe link */
-.ph-meal.side .ph-reclink.linked { text-decoration-style: solid; }
 .ph-mhint { margin: 0 4px 2px; font-size: 13px; text-align: left; }
 .ph-menuopt { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 16px; text-decoration: none; text-align: left; }
 .ph-menuopt svg { width: 20px; height: 20px; }
-.ph-meal.side > .ph-mlbl { font-size: 12px; letter-spacing: .04em; font-weight: 800; }
+.ph-emoji { font-size: 26px; line-height: 1; text-transform: none; }
+.ph-meal.side > .ph-emoji { font-size: 22px; }
 .ph-x { border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; padding: 4px; }
 .rbook { display: inline-block; vertical-align: -3px; margin-right: 4px; opacity: .75; }
 .ph-store { font-size: 13px; padding: 4px 9px; gap: 5px; max-width: 38%; }
@@ -2120,8 +2119,7 @@ function phoneEditShop(id) {
 /* To-dos: everyone's lists, kids first; "+ Add" opens a form with person and due date */
 function phoneTodos() {
   const order = KIDS;   // same as the kitchen screen: kids only
-  return [el('button', { type: 'button', class: 'ph-big', onclick: () => phoneAddTodo() }, '+ Add a to-do'),
-    ...order.map(id => {
+  return [...order.map(id => {   // each kid has their own "+ Add"; no shared bar at the top
       const list = todos.filter(t => t.who === id).sort((a, b) => a.done - b.done || (a.due || '9999').localeCompare(b.due || '9999'));
       const left = list.filter(t => !t.done).length;
       return el('section', { class: 'ph-person', style: css(id) },
@@ -2214,7 +2212,7 @@ function isSchoolDayFor(d, key) {   // same rule as the kitchen screen, without 
 
 /* Meals: this week's breakfasts and dinners, typed straight in */
 function phoneMeals() {
-  return [el('p', { class: 'ph-hint ph-mhint' }, 'Tap the sunset or “Side” for the recipe · hold for more'), ...[...Array(7)].map((_, i) => {
+  return [el('p', { class: 'ph-hint ph-mhint' }, 'Tap 🍽️ or 🥦 for the recipe · hold for more'), ...[...Array(7)].map((_, i) => {
     const d = addDays(startOfDay(new Date()), i), key = iso(d), m = meals[key] || {};
     const field = (part, label) => {
       const inp = el('input', { type: 'text', class: 'ph-input', value: m[part] || '', placeholder: label, maxlength: '200', enterkeyhint: 'done', 'aria-label': `${label}, ${WD[d.getDay()]}` });
@@ -2226,7 +2224,7 @@ function phoneMeals() {
       };
       inp.addEventListener('blur', commit);
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-      return el('label', { class: 'ph-meal dish' }, el('span', { class: 'ph-mlbl', title: label, html: part === 'Breakfast' ? SUNRISE : label }), inp, el('span', { class: 'ph-plus-gap' }));
+      return el('label', { class: 'ph-meal dish' }, el('span', { class: 'ph-mlbl ph-emoji', title: label, role: 'img', 'aria-label': label }, part === 'Breakfast' ? '🍳' : label), inp, el('span', { class: 'ph-plus-gap' }));
     };
     return el('section', { class: 'ph-day' },
       el('h3', {}, i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${WD[d.getDay()]} ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}`),
@@ -2313,13 +2311,13 @@ function phoneDinner(key, day) {
     inp.addEventListener('blur', commit);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
     // one line per dish: [sun or "Side" = tap to open the recipe, hold for more] [name] [+ on the last row]
-    const lblText = main ? null : 'Side';
+    const lblText = main ? '🍽️' : '🥦';
     let lbl;
     if (dish) {
-      lbl = el('a', { class: 'ph-mlbl ph-reclink' + (dish.exact ? ' linked' : ''), href: dish.url, target: '_blank', rel: 'noopener', title: main ? 'Dinner' : 'Side',
-        'aria-label': `${dish.exact ? 'Open the recipe' : 'Find a recipe'} for ${dish.name}. Press and hold for more.`, html: main ? SUNSET : '' }, lblText);
+      lbl = el('a', { class: 'ph-mlbl ph-emoji ph-reclink' + (dish.exact ? ' linked' : ''), href: dish.url, target: '_blank', rel: 'noopener', title: main ? 'Dinner' : 'Side',
+        'aria-label': `${dish.exact ? 'Open the recipe' : 'Find a recipe'} for ${dish.name}. Press and hold for more.` }, lblText);
       longPress(lbl, () => phoneDishMenu(key, i));
-    } else lbl = el('span', { class: 'ph-mlbl', title: main ? 'Dinner' : 'Side', html: main ? SUNSET : '' }, lblText);
+    } else lbl = el('span', { class: 'ph-mlbl ph-emoji', title: main ? 'Dinner' : 'Side', role: 'img', 'aria-label': main ? 'Dinner' : 'Side' }, lblText);
     const last = dish && i === dishes.length - 1 && sideDraft !== key;
     const plus = last ? el('button', { type: 'button', class: 'ph-plus', 'aria-label': 'Add a side dish', onclick: () => {
       sideDraft = key; renderPhone();
