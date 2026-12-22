@@ -422,7 +422,7 @@ body.phone #stage { display: none; }
 .ml.rlink .rsides { font-size: .72em; font-weight: 700; opacity: .85; }
 .ph-meal.dish { grid-template-columns: 40px 1fr 32px; }
 .ph-plus-gap { width: 32px; }
-.ph-reclink { position: relative; align-self: stretch; text-decoration: none; color: var(--navy-text); border-radius: 10px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ph-reclink { position: relative; align-self: stretch; text-decoration: none; color: var(--navy-text); border-radius: 10px; border: 0; background: none; padding: 0; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .ph-reclink:active { background: var(--off-bg); }
 .ph-reclink.linked::after { content: ''; position: absolute; right: 1px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--navy-text); box-shadow: 0 0 0 2px var(--card); }   /* dot = has its own recipe link */
 .ph-mhint { margin: 0 4px 2px; font-size: 13px; text-align: left; }
@@ -2212,7 +2212,7 @@ function isSchoolDayFor(d, key) {   // same rule as the kitchen screen, without 
 
 /* Meals: this week's breakfasts and dinners, typed straight in */
 function phoneMeals() {
-  return [el('p', { class: 'ph-hint ph-mhint' }, 'Tap 🍽️ or 🥦 for the recipe · hold for more'), ...[...Array(7)].map((_, i) => {
+  return [el('p', { class: 'ph-hint ph-mhint' }, 'Tap 🍽️ or 🥦 for recipe options'), ...[...Array(7)].map((_, i) => {
     const d = addDays(startOfDay(new Date()), i), key = iso(d), m = meals[key] || {};
     const field = (part, label) => {
       const inp = el('input', { type: 'text', class: 'ph-input', value: m[part] || '', placeholder: label, maxlength: '200', enterkeyhint: 'done', 'aria-label': `${label}, ${WD[d.getDay()]}` });
@@ -2310,13 +2310,13 @@ function phoneDinner(key, day) {
     };
     inp.addEventListener('blur', commit);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-    // one line per dish: [sun or "Side" = tap to open the recipe, hold for more] [name] [+ on the last row]
+    // one line per dish: [🍽️ or 🥦 = tap for recipe options] [name] [+ on the last row]
     const lblText = main ? '🍽️' : '🥦';
     let lbl;
     if (dish) {
-      lbl = el('a', { class: 'ph-mlbl ph-emoji ph-reclink' + (dish.exact ? ' linked' : ''), href: dish.url, target: '_blank', rel: 'noopener', title: main ? 'Dinner' : 'Side',
-        'aria-label': `${dish.exact ? 'Open the recipe' : 'Find a recipe'} for ${dish.name}. Press and hold for more.` }, lblText);
-      longPress(lbl, () => phoneDishMenu(key, i));
+      // tap: recipe options (open or find the recipe, add ingredients, paste/change/remove the link)
+      lbl = el('button', { type: 'button', class: 'ph-mlbl ph-emoji ph-reclink' + (dish.exact ? ' linked' : ''), title: main ? 'Dinner' : 'Side',
+        'aria-label': `Recipe options for ${dish.name}`, onclick: () => phoneDishMenu(key, i) }, lblText);
     } else lbl = el('span', { class: 'ph-mlbl ph-emoji', title: main ? 'Dinner' : 'Side', role: 'img', 'aria-label': main ? 'Dinner' : 'Side' }, lblText);
     const last = dish && i === dishes.length - 1 && sideDraft !== key;
     const plus = last ? el('button', { type: 'button', class: 'ph-plus', 'aria-label': 'Add a side dish', onclick: () => {
@@ -2328,7 +2328,7 @@ function phoneDinner(key, day) {
   return out.flat();
 }
 
-/* Press and hold a dinner's sun or "Side": open the recipe, add its ingredients, or set or remove its link */
+/* Tap a dinner's 🍽️ or 🥦: open the recipe, add its ingredients, or set or remove its link */
 function phoneDishMenu(key, i) {
   const dish = dishesOf((meals[key] || {}).Dinner)[i]; if (!dish) return;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
