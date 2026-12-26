@@ -218,7 +218,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .cal-sec { flex: 1 1 0; min-height: 0; }
 .cal {
   --lab: 116px;
-  flex: 1; min-height: 0; overflow: hidden; position: relative;
+  flex: 1; min-height: 0; overflow: hidden; position: relative; isolation: isolate;   /* keeps the red now-line (and events) under pop-ups and the lock screen */
   display: grid; grid-template-columns: var(--lab) 1fr; grid-template-rows: auto 1fr auto;
 }
 .band, .hgrid { display: grid; grid-template-rows: 62px var(--adh, 34px) 30px; }
@@ -676,13 +676,16 @@ body.phone .setup-go { height: 60px; font-size: 24px; }
    helper at run time; nothing personal is stored in this file.
    ====================================================================== */
 const DEFAULT_HELPER = 'https://script.google.com/macros/s/AKfycby1AQ6nC5vYrU5FxO8Ef_gqZ7OZ4nRwLhFj1TK7cEXbVARZNAq-LeHacW4ndoHF3tjX/exec';
-let VIEW_START = 14 * 60, VIEW_END = 21 * 60;   // calendar opens showing 2 PM to 9 PM
+let VIEW_START = 14 * 60, VIEW_END = 21 * 60;   // the hours the calendar opens on; set by setViewHours()
 /* To-do mode (kitchen only): the calendar shrinks to the current hour and the to-do lists take the
    space. It stays on, even after the screen sleeps and reloads, until someone taps Calendar. */
 let TODO_MODE = localStorage.getItem('fb.todoMode') === '1' && !matchMedia('(max-width: 700px)').matches && !/[?&]phone\b/.test(location.search);
 function setViewHours() {
-  if (TODO_MODE) { VIEW_START = new Date().getHours() * 60; VIEW_END = VIEW_START + 60; }
-  else { VIEW_START = 14 * 60; VIEW_END = 21 * 60; }
+  // Regular view: the past hour, then the next 6 hours. To-do mode: now at the top, then the next hour.
+  const n = new Date(), now = n.getHours() * 60 + n.getMinutes();
+  const len = TODO_MODE ? 60 : 7 * 60, back = TODO_MODE ? 0 : 60;
+  VIEW_START = Math.max(0, Math.min(now - back, 24 * 60 - len));   // late at night it stops at midnight
+  VIEW_END = VIEW_START + len;
 }
 setViewHours();
 const NUM_DAYS = 42;                               // today + 6 weeks; 5 fit on screen
@@ -1110,9 +1113,12 @@ let dayEvents = {};
 let lastHourPx = 0;
 let lastTouch = 0;
 const markTouch = () => { lastTouch = Date.now(); };
-const TOP_GAP = 26;   // space above 2 PM and below 9 PM so their centered labels show in full
+const TOP_GAP = 26;   // space above the first hour shown and below the last, so their centered labels show in full
 const hourPx = () => { const b = $('#calBody'); return b ? (b.clientHeight - 2 * TOP_GAP) / ((VIEW_END - VIEW_START) / 60) : 0; };
-const homeTop = () => hourPx() * VIEW_START / 60 - TOP_GAP;
+const homeTop = () => {   // where "today" sits; kept within what the calendar can scroll to (early morning, late night)
+  const b = $('#calBody'), t = hourPx() * VIEW_START / 60 - TOP_GAP;
+  return b ? Math.max(0, Math.min(t, b.scrollHeight - b.clientHeight)) : t;
+};
 function atHome() { const b = $('#calBody'); return !b || (b.scrollLeft < 4 && Math.abs(b.scrollTop - homeTop()) < 4); }
 function goHome(smooth) { const b = $('#calBody'); if (b) b.scrollTo({ left: 0, top: homeTop(), behavior: smooth ? 'smooth' : 'auto' }); }
 function updateHome() { const h = $('#homeBtn'); if (h) h.hidden = atHome(); }
@@ -1218,7 +1224,7 @@ function renderCalendar() {
       ? el('button', { type: 'button', class: 'adtog', 'aria-expanded': String(allDayOpen), 'aria-label': allDayOpen ? 'Close all-day events' : 'Show all all-day events', onclick: toggleAd },
           'All day', el('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }))
       : 'All day'),
-    el('div', { class: 'rl earlier' }, 'Before 2p'));
+    el('div', { class: 'rl earlier' }, 'Earlier'));
   const mlabels = el('div', { class: 'mband mlabels' },
     el('div', { class: 'rl meal' }, 'Breakfast'),
     el('div', { class: 'rl meal dinner' }, 'Dinner'));
@@ -2523,7 +2529,7 @@ function renderAll() {
   renderCalendar();
   renderShop();
 }
-setInterval(() => { renderBanner(); const was = VIEW_START; setViewHours(); renderCalendar(); if (VIEW_START !== was) goHome(false); }, 60000);   // moves the now-line, rolls over at midnight, and in To-do mode moves on to the next hour
+setInterval(() => { renderBanner(); setViewHours(); renderCalendar(); }, 60000);   // moves the now-line and the hours shown, rolls over at midnight (the idle check scrolls back to the new spot)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { retryMs = 3000; flush(); refresh(); } });
 
 let fullW = 0, fullH = 0;
