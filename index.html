@@ -120,7 +120,8 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .prow .tick { padding: 2px 2px; align-items: center; }
 .prow .txt { gap: 1px; }
 .prow .due { font-size: 15px; padding: 0 6px; }
-.prow .label { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.prow .label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; line-height: 1.12; }
+.prow .task:has(.due) .label { -webkit-line-clamp: 1; }   /* the due tag uses the second line */
 .prow .empty-row { align-self: center; font-size: 18px; color: var(--muted); padding-left: 6px; }
 .prow .adder { margin: 0; display: flex; align-items: center; padding: 0 8px 0 4px; }
 .prow .add { height: 50px; padding: 0; }
@@ -539,12 +540,16 @@ body.phone #stage { display: none; }
 .ph-theme { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--btn-line); background: none; color: var(--muted); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .ph-theme svg { width: 13px; height: 13px; }
 .ph-tab i { position: absolute; top: 0; left: calc(50% + 8px); font-style: normal; background: var(--late); color: #fff; font-size: 12px; border-radius: 999px; padding: 1px 6px; }
+.ph-delete { align-self: flex-start; border: 0; background: none; color: #B3261E; font: inherit; font-size: 16px; font-weight: 700; padding: 6px 2px; cursor: pointer; }
+:root[data-theme="dark"] .ph-delete { color: #FF8A80; }
+.ph-whohint { margin: -4px 0 2px; font-size: 13px; color: var(--muted); }
 .ph-sheet-wrap { position: fixed; inset: 0; z-index: 20; background: rgba(10,14,20,.5); display: flex; align-items: flex-end; }
 .ph-sheet { width: 100%; box-sizing: border-box; background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; gap: 14px; }
 .ph-sheet h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; }
 .ph-who { display: flex; flex-wrap: wrap; gap: 8px; }
 .ph-who .nchip { font-size: 18px; padding: 7px 12px; }
 .ph-who .nchip.off { opacity: .35; text-decoration: none; }
+.ph-who .nchip:not(.off)::before { content: '✓ '; }   /* picked names get a check, not just color */
 .ph-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 800; color: var(--muted); }
 .ph-chip { border: 2px solid var(--btn-line); background: none; color: var(--ink); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .ph-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -959,12 +964,30 @@ function toggleTodo(id) {
     x.done = was; send('todo.update', { id, done: was }); renderTodos();
   });
 }
+// Change a to-do's words, due date or kid (from the phone's edit card); undo puts it back
+function editTodo(id, ch) {
+  const t = todos.find(x => x.id === id); if (!t) return;
+  const was = {}; Object.keys(ch).forEach(k => { if (ch[k] === t[k]) delete ch[k]; else was[k] = t[k]; });
+  if (!Object.keys(ch).length) return;
+  Object.assign(t, ch); send('todo.update', { id, ...ch }); renderTodos();
+  remember(`Saved “${t.text}”`, () => { const x = todos.find(y => y.id === id); if (!x) return; Object.assign(x, was); send('todo.update', { id, ...was }); renderTodos(); });
+}
 function deleteTodo(id) {
   const t = todos.find(x => x.id === id); if (!t) return;
   const copy = { ...t };
   todos = todos.filter(x => x.id !== id); send('todo.delete', { id }); renderTodos();
   remember(`Removed “${copy.text}”`, () => { todos.push({ ...copy }); send('todo.add', copy); renderTodos(); });
 }
+// One to-do for several kids at once; a single undo removes all of them
+function addTodoMany(whos, text, due = null) {
+  if (whos.length === 1) return addTodo(whos[0], text, due);
+  const made = whos.map(who => ({ id: 't' + uid(), who, text, due, done: false }));
+  made.forEach(t => { todos.push(t); send('todo.add', t); });
+  renderTodos();
+  const ids = new Set(made.map(t => t.id));
+  remember(`Added “${text}” for ${namesList(whos)}`, () => { todos = todos.filter(x => !ids.has(x.id)); ids.forEach(id => send('todo.delete', { id })); renderTodos(); });
+}
+const namesList = ids => { const n = ids.map(nameOf); return n.length < 3 ? n.join(' & ') : n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1]; };
 function addTodo(who, text, due = null) {
   const t = { id: 't' + uid(), who, text, due, done: false };
   todos.push(t); send('todo.add', t); renderTodos();
@@ -1630,6 +1653,18 @@ function undo() {
 }
 $('#undoBtn').addEventListener('click', undo);
 $('#toastUndo').addEventListener('click', undo);
+// A tap anywhere outside the pop-up only closes it; that tap does nothing else.
+// Exception: taps inside an open card (add card, store picker, code pad, phone sheets) still work.
+let eatClick = false;
+document.addEventListener('pointerdown', e => {
+  const t = $('#toast');
+  if (t.hidden || t.contains(e.target)) { eatClick = false; return; }
+  t.hidden = true; clearTimeout(toastTimer);
+  eatClick = !e.target.closest('#addSheet, #pad, #setup, .ph-sheet');
+}, true);
+window.addEventListener('click', e => {
+  if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
 
 /* ---------- Light / dark (remembered on this device) ---------- */
 function applyTheme(t) {
@@ -2128,15 +2163,50 @@ function phoneTodos() {
         list.length ? el('ul', { class: 'ph-list' }, list.map(t => {
           const due = dueInfo(t.due);
           return el('li', { class: 'ph-item' + (t.done ? ' done' : '') },
-            el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(t.done), onclick: () => toggleTodo(t.id) },
+            longPress(el('button', { type: 'button', class: 'ph-tick', 'aria-pressed': String(t.done), onclick: () => toggleTodo(t.id) },
               el('span', { class: 'box', html: t.done ? CHECK : '' }),
-              el('span', { class: 'ph-text' }, t.text, due && !t.done ? el('span', { class: 'due ' + due.cls }, due.text) : null)),
+              el('span', { class: 'ph-text' }, t.text, due && !t.done ? el('span', { class: 'due ' + due.cls }, due.text) : null)), () => phoneEditTodo(t.id)),
             t.done ? el('button', { type: 'button', class: 'del', 'aria-label': 'Remove ' + t.text, onclick: () => deleteTodo(t.id) }, '×') : null);
         })) : null);
-    })];
+    }), todos.some(t => KIDS.includes(t.who)) ? el('p', { class: 'ph-hint' }, 'Press and hold a to-do to change it.') : null];
+}
+/* Edit card for one to-do: words, kid, due date, or delete */
+function phoneEditTodo(id) {
+  const t = todos.find(x => x.id === id); if (!t) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  let who = t.who, due = t.due || null;
+  phoneSheet = () => {
+    const inp = el('input', { type: 'text', class: 'ph-input', maxlength: '200', enterkeyhint: 'done', value: t.text, 'aria-label': 'To-do' });
+    const today = iso(new Date()), tomorrow = iso(addDays(new Date(), 1));
+    const custom = () => due && due !== today && due !== tomorrow;
+    const dateText = el('span', {});
+    const mark = () => {
+      document.querySelectorAll('.ph-quick .ph-chip[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === String(due)));
+      const d = due && new Date(due + 'T12:00');
+      dateText.textContent = custom() ? `${WD[d.getDay()].slice(0, 3)}, ${MO[d.getMonth()].slice(0, 3)} ${d.getDate()}` : 'Pick a date';
+      dateChip.classList.toggle('on', !!custom());
+    };
+    const date = el('input', { type: 'date', class: 'ph-date-in', value: due || '', 'aria-label': 'Pick a due date', onchange: e => { due = e.target.value || null; mark(); } });
+    const dateChip = el('label', { class: 'ph-chip ph-datechip', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' }, dateText, date);
+    const quick = (label, val) => el('button', { type: 'button', class: 'ph-chip' + (due === val ? ' on' : ''), 'data-v': String(val), onclick: () => { due = val; date.value = val || ''; mark(); } }, label);
+    setTimeout(mark, 0);
+    const close = () => { phoneSheet = null; renderPhone(); };
+    const go = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } phoneSheet = null; editTodo(id, { text: v, who, due }); renderPhone(); };
+    setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 50);
+    return el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
+      el('form', { class: 'ph-sheet', onsubmit: go },
+        el('h2', {}, 'Edit to-do'),
+        el('div', { class: 'ph-who' }, KIDS.map(k => el('button', { type: 'button', class: 'nchip' + (k === who ? '' : ' off'), style: css(k), 'aria-pressed': String(k === who),
+          onclick: e => { who = k; e.currentTarget.parentNode.querySelectorAll('.nchip').forEach((b, i) => { b.classList.toggle('off', KIDS[i] !== k); b.setAttribute('aria-pressed', String(KIDS[i] === k)); }); } }, nameOf(k)))),
+        inp,
+        el('div', { class: 'ph-quick' }, el('span', {}, 'Due'), quick('None', null), quick('Today', today), quick('Tomorrow', tomorrow), dateChip),
+        el('button', { type: 'button', class: 'ph-delete', onclick: () => { phoneSheet = null; deleteTodo(id); renderPhone(); } }, 'Delete this to-do'),
+        el('div', { class: 'ph-row' }, el('button', { type: 'button', class: 'ph-ghost', onclick: close }, 'Cancel'), el('button', { type: 'submit', class: 'ph-addbtn' }, 'Save'))));
+  };
+  renderPhone();
 }
 function phoneAddTodo(who) {
-  let pick = who || KIDS[0], due = null, text = '', added = [];
+  let picks = new Set([who || KIDS[0]]), due = null, text = '', added = [];   // tap names to add for more than one kid
   const people = KIDS;
   phoneSheet = () => {
     const inp = el('input', { type: 'text', class: 'ph-input', id: 'phTodoText', placeholder: 'What needs doing?', maxlength: '200', enterkeyhint: 'done', value: text, oninput: e => { text = e.target.value; } });
@@ -2159,18 +2229,23 @@ function phoneAddTodo(who) {
     const go = e => {
       e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; }
       text = ''; inp.value = ''; inp.focus();
-      added.push(`${nameOf(pick)}: ${v}`);
+      const whos = KIDS.filter(k => picks.has(k));
+      added.push(`${namesList(whos)}: ${v}`);
       const note = $('#phAdded'); note.textContent = 'Added ' + added.slice(-3).join(' · '); note.hidden = false;
       $('#phDone').textContent = 'Done';
-      addTodo(pick, v, due);
+      addTodoMany(whos, v, due);
     };
     const quick = (label, val) => el('button', { type: 'button', class: 'ph-chip' + (due === val ? ' on' : ''),
       onclick: () => { due = val; date.value = val || ''; mark(); }, 'data-v': String(val) }, label);
     const sheet = el('div', { class: 'ph-sheet-wrap', onclick: e => { if (e.target.classList.contains('ph-sheet-wrap')) close(); } },
       el('form', { class: 'ph-sheet', onsubmit: go },
         el('h2', {}, 'New to-do'),
-        el('div', { class: 'ph-who' }, people.map(id => el('button', { type: 'button', class: 'nchip' + (id === pick ? '' : ' off'), style: css(id),
-          onclick: e => { pick = id; e.currentTarget.parentNode.querySelectorAll('.nchip').forEach(b => b.classList.toggle('off', b !== e.currentTarget)); } }, nameOf(id)))),
+        el('div', { class: 'ph-who' }, people.map(id => el('button', { type: 'button', class: 'nchip' + (picks.has(id) ? '' : ' off'), style: css(id), 'aria-pressed': String(picks.has(id)),
+          onclick: e => {
+            if (picks.has(id)) { if (picks.size > 1) picks.delete(id); } else picks.add(id);   // at least one kid stays picked
+            e.currentTarget.parentNode.querySelectorAll('.nchip').forEach((b, i) => { const on = picks.has(people[i]); b.classList.toggle('off', !on); b.setAttribute('aria-pressed', String(on)); });
+          } }, nameOf(id)))),
+        el('div', { class: 'ph-whohint' }, 'Tap more names to add it for each of them'),
         inp,
         el('div', { class: 'ph-quick' }, el('span', {}, 'Due'), quick('None', null), quick('Today', iso(new Date())), quick('Tomorrow', iso(addDays(new Date(), 1))), dateChip),
         (() => { const n = el('div', { class: 'ph-added', id: 'phAdded' }, added.length ? 'Added ' + added.slice(-3).join(' · ') : ''); n.hidden = !added.length; return n; })(),
