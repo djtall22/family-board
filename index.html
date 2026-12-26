@@ -122,8 +122,8 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .prow .tick { padding: 2px 2px; align-items: center; }
 .prow .txt { gap: 1px; }
 .prow .due { font-size: 15px; padding: 0 6px; }
-.prow .label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; line-height: 1.12; }
-.prow .task:has(.due) .label { -webkit-line-clamp: 1; }   /* the due tag uses the second line */
+.prow .label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.12; }
+.prow .task:not(.done):has(.due) .label { -webkit-line-clamp: 1; }   /* the due tag uses the second line */
 .prow .empty-row { align-self: center; font-size: 18px; color: var(--muted); padding-left: 6px; }
 .prow .adder { margin: 0; display: flex; align-items: center; padding: 0 8px 0 4px; }
 .prow .add { height: 50px; padding: 0; }
@@ -574,8 +574,15 @@ body.phone .setup-go { height: 60px; font-size: 24px; }
 #stage.todomode .bottom-grid { flex: 1 1 0; min-height: 0; }
 #stage.todomode .todo-grid { flex: 1 1 0; min-height: 0; }
 #stage.todomode .prow { flex: 1 1 0; min-height: 0; grid-template-rows: 54px 1fr; }
-#stage.todomode .prow .tasks { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 66px; align-content: start; overflow-x: hidden; overflow-y: auto; padding: 8px 4px 8px 2px; -webkit-mask-image: none; mask-image: none; scroll-snap-type: none; }
+#stage.todomode .prow .tasks { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 2px; row-gap: 0; column-gap: 8px; align-content: start; overflow-x: hidden; overflow-y: auto; padding: 8px 4px 8px 2px; -webkit-mask-image: none; mask-image: none; scroll-snap-type: none; }
 #stage.todomode .prow .task { width: auto; }
+#stage.todomode .prow .task .label, #stage.todomode .prow .task:not(.done):has(.due) .label { display: block; -webkit-line-clamp: unset; overflow: visible; }
+#stage.todomode .prow .task { align-self: start; min-height: 56px; }
+#stage.todomode .prow .tick { align-items: flex-start; padding: 8px 2px 9px; }
+.tf-card { top: 260px; }
+.tf-text { margin: 0; font-size: 40px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.tf-text.done { text-decoration: line-through; color: var(--muted); }
+.tf-due { font-size: 22px; padding: 2px 12px; }
 #stage.todomode .pname { justify-content: flex-start; padding-top: 72px; }
 #stage.todomode .mlabels, #stage.todomode .mwrap { display: none; }
 #stage.todomode .band, #stage.todomode .hgrid { grid-template-rows: 62px var(--adh, 34px) 0; overflow: hidden; }
@@ -877,13 +884,16 @@ function replayInto(st, { action, payload: r }) {
 addEventListener('online', () => { retryMs = 3000; flush(); });
 
 /* ---------- Shared pieces ---------- */
+const ZOOM = () => { const r = $('#stage').getBoundingClientRect().width / 864; return r || 1; };
+const breakable = s => String(s).replace(/([\/,])(?=\S)/g, '$1\u200B');   // lets "Switches/games/charger" wrap at the slashes
 function taskRow(t, onToggle, onDelete) {
   const due = dueInfo(t.due);
   const li = el('li', { class: 'task' + (t.done ? ' done' : '') },
-    el('button', { class: 'tick', type: 'button', 'aria-pressed': String(t.done), onclick: onToggle },
+    el('button', { class: 'tick', type: 'button', 'aria-pressed': String(t.done),
+        onclick: e => { if (li.classList.contains('more') && !e.target.closest('.box')) openTodoFull(t); else onToggle(); } },
       el('span', { class: 'box', html: t.done ? CHECK : '' }),
       el('span', { class: 'txt' },
-        el('span', { class: 'label' }, t.text),
+        el('span', { class: 'label' }, breakable(t.text)),
         due ? el('span', { class: 'due ' + due.cls }, due.text) : null)));
   if (t.done) li.append(el('button', { class: 'del', type: 'button', 'aria-label': 'Remove ' + t.text, onclick: onDelete }, '×'));
   return li;
@@ -1060,6 +1070,38 @@ function renderTodos() {
       : [el('li', { class: 'empty-row' }, 'Nothing to do')]));
     slot.tasks.scrollLeft = keep;
   });
+  fitTasks();
+}
+/* To-do mode: every tile is only as tall as its words need, packed into three columns.
+   In the regular view, any tile whose words don't fit is marked, so tapping its words shows the whole thing. */
+function fitTasks() {
+  if (PHONE) return;
+  KIDS.forEach(id => {
+    const ul = kidSlots[id] && kidSlots[id].tasks; if (!ul) return;
+    const items = [...ul.querySelectorAll('.task')];
+    items.forEach(li => { li.style.gridRowEnd = ''; });
+    if (!TODO_MODE) return;
+    // each tile is only as tall as its words need; tiles pack into three columns (no lining up rows)
+    items.forEach(li => { li.style.gridRowEnd = 'span ' + Math.ceil((li.getBoundingClientRect().height / ZOOM() + 8) / 2); });
+  });
+  requestAnimationFrame(() => document.querySelectorAll('.prow .task').forEach(li => {
+    const l = li.querySelector('.label'); li.classList.toggle('more', !!l && l.scrollHeight > l.clientHeight + 2);
+  }));
+}
+/* The whole to-do in big letters, with a button to check it off */
+function openTodoFull(t) {
+  markTouch();
+  const sheet = $('#addSheet'), due = dueInfo(t.due);
+  sheet.style.setProperty('--c', colorOf(t.who));
+  sheet.replaceChildren(el('div', { class: 'as-card tf-card' },
+    el('h2', { class: 'as-title' }, el('span', { class: 'tag' }, nameOf(t.who)), due && !t.done ? el('span', { class: 'due ' + due.cls + ' tf-due' }, due.text) : null),
+    el('p', { class: 'tf-text' + (t.done ? ' done' : '') }, t.text),
+    el('div', { class: 'as-row' },
+      el('button', { type: 'button', class: 'as-done', onclick: closeAddSheet }, 'Close'),
+      el('button', { type: 'button', class: 'as-add', onclick: () => { closeAddSheet(); toggleTodo(t.id); } }, t.done ? '↺ Not done' : '✓ Done'))));
+  sheet.onclick = e => { if (e.target === sheet) closeAddSheet(); };
+  sheet.hidden = false;
+  clearTimeout(sheetTimer); sheetTimer = setTimeout(closeAddSheet, 60000);
 }
 
 /* ---------- Calendar ---------- */
@@ -1718,7 +1760,7 @@ $('#tmBtn').addEventListener('click', () => {
   TODO_MODE = !TODO_MODE;
   try { localStorage.setItem('fb.todoMode', TODO_MODE ? '1' : '0'); } catch (e) {}
   setViewHours(); showTodoMode();
-  allDayOpen = false; renderCalendar(); goHome(false); updateHome();
+  allDayOpen = false; renderCalendar(); goHome(false); updateHome(); fitTasks();
   document.querySelectorAll('.prow .tasks').forEach(u => { u.scrollLeft = 0; u.scrollTop = 0; });
 });
 $('#themeBtn').addEventListener('click', () => {
@@ -2493,6 +2535,7 @@ function fit() {
   $('#stage').style.transform = `translate(${(innerWidth - 864 * s) / 2}px, 0) scale(${s})`;
 }
 addEventListener('resize', fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!PHONE) fitTasks(); });   // re-measure tiles once the board's font has loaded
 if (/[?&]debug\b/.test(location.search)) setInterval(() => {
   let d = $('#dbg'); if (!d) { d = el('div', { id: 'dbg', style: 'position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:14px/1.4 monospace;padding:8px 10px;border-radius:8px;pointer-events:none;white-space:pre' }); document.body.append(d); }
   const st = $('#stage'), h = sel => { const n = $(sel); return n ? Math.round(n.offsetHeight) : '-'; };
