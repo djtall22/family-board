@@ -96,7 +96,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .topbar { flex: none; height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .bottom-grid { flex: none; display: flex; flex-direction: column; gap: 10px; }
 .todo-grid { display: flex; flex-direction: column; gap: 8px; }
-.prow { position: relative; display: grid; grid-template-columns: var(--lab) 1fr 96px; grid-template-rows: 54px 62px; align-items: stretch; overflow: hidden; box-shadow: inset 8px 0 0 var(--c), 0 1px 2px var(--shadow); }
+.prow { position: relative; display: grid; grid-template-columns: var(--lab) 1fr; grid-template-rows: 54px 62px; align-items: stretch; overflow: hidden; box-shadow: inset 8px 0 0 var(--c), 0 1px 2px var(--shadow); }
 .prow .pname { grid-row: 1 / 3; grid-column: 1; }
 .klunch { grid-row: 1; grid-column: 2 / -1; min-width: 0; border-bottom: 1px solid var(--line); }
 .lwrap { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
@@ -112,7 +112,9 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--navy); outl
 .prow .adder { grid-row: 2; grid-column: 3; }
 .pname { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 6px 0 18px; }
 .pname .nchip { align-self: flex-start; font-family: var(--font-display); font-weight: 800; font-size: 25px; line-height: 1; background: var(--c); color: var(--ci); border-radius: 7px; padding: 3px 8px 4px; }
-.pname .count { margin-top: 3px; }
+.pname .count { margin-top: 1px; }
+.prow .pname .add { height: 38px; padding: 0; margin-top: 2px; font-size: 19px; }
+.prow .pname { gap: 3px; }
 .prow .tasks { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 8px; padding: 5px 2px; align-items: stretch; scroll-snap-type: x proximity; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 .prow .tasks::-webkit-scrollbar { display: none; }
@@ -567,14 +569,26 @@ body.phone .setup-box h2 { font-size: 30px; }
 body.phone .setup-box p { font-size: 17px; }
 body.phone .setup-box input { font-size: 18px; padding: 12px 14px; }
 body.phone .setup-go { height: 60px; font-size: 24px; }
+
+/* ---- To-do mode: calendar shows only the current hour, to-dos fill the screen in three columns ---- */
+#stage.todomode .bottom-grid { flex: 1 1 0; min-height: 0; }
+#stage.todomode .todo-grid { flex: 1 1 0; min-height: 0; }
+#stage.todomode .prow { flex: 1 1 0; min-height: 0; grid-template-rows: 54px 1fr; }
+#stage.todomode .prow .tasks { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 66px; align-content: start; overflow-x: hidden; overflow-y: auto; padding: 8px 4px 8px 2px; -webkit-mask-image: none; mask-image: none; scroll-snap-type: none; }
+#stage.todomode .prow .task { width: auto; }
+#stage.todomode .pname { justify-content: flex-start; padding-top: 72px; }
+#stage.todomode .mlabels, #stage.todomode .mwrap { display: none; }
+#stage.todomode .band, #stage.todomode .hgrid { grid-template-rows: 62px var(--adh, 34px) 0; overflow: hidden; }
+#stage.todomode .earlier, #stage.todomode .er { display: none; }
+.bot-row { display: flex; gap: 10px; }
+.bot-row .shop-btn { flex: 1; min-width: 0; }
+.tm-btn { flex: none; width: 190px; height: 65px; border: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: inherit; font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--ink); cursor: pointer; }
+.tm-btn svg { width: 28px; height: 28px; }
+#stage.todomode .tm-btn { background: var(--navy); color: #fff; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <header class="topbar">
-    <div class="legend" id="legend"></div>
-    <span class="head-right"><span class="status" id="status" hidden></span><button class="pill-btn" type="button" id="undoBtn" disabled>↶ Undo</button><button class="pill-btn" type="button" id="themeBtn" aria-pressed="false">Dark mode</button><button class="pill-btn" type="button" id="lockBtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" style="vertical-align:-3px;margin-right:6px"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Lock</button></span>
-  </header>
 
   <div class="banner" id="banner" hidden></div>
 
@@ -584,11 +598,19 @@ body.phone .setup-go { height: 60px; font-size: 24px; }
 
   <section class="bottom-grid" aria-label="To-dos and shopping list">
     <div class="todo-grid" id="todoGrid"></div>
+    <div class="bot-row">
     <button class="shop-btn card" type="button" id="shopBtn" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.2 10.2A2 2 0 0 0 9.6 16H18a2 2 0 0 0 1.9-1.5L21.6 8H7.1M9.5 20.5a1.5 1.5 0 1 0 0-.01M17.5 20.5a1.5 1.5 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Shopping</b><span class="count" id="shopBtnCount"></span><span class="peek" id="shopPeek"></span><span class="open">Open ›</span>
     </button>
+    <button class="tm-btn card" type="button" id="tmBtn"></button>
+    </div>
   </section>
+
+  <header class="topbar">
+    <div class="legend" id="legend"></div>
+    <span class="head-right"><span class="status" id="status" hidden></span><button class="pill-btn" type="button" id="undoBtn" disabled>↶ Undo</button><button class="pill-btn" type="button" id="themeBtn" aria-pressed="false">Dark mode</button><button class="pill-btn" type="button" id="lockBtn"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" style="vertical-align:-3px;margin-right:6px"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Lock</button></span>
+  </header>
 
   <div class="shopview" id="shopView" style="--c:var(--navy)" role="dialog" aria-modal="true" aria-labelledby="shopTitle" hidden>
     <div class="sv-head"><h2 id="shopTitle">Shopping</h2><span class="count" id="shopCount"></span><button class="clear-btn" type="button" id="clearShop">Clear checked</button></div>
@@ -647,7 +669,15 @@ body.phone .setup-go { height: 60px; font-size: 24px; }
    helper at run time; nothing personal is stored in this file.
    ====================================================================== */
 const DEFAULT_HELPER = 'https://script.google.com/macros/s/AKfycby1AQ6nC5vYrU5FxO8Ef_gqZ7OZ4nRwLhFj1TK7cEXbVARZNAq-LeHacW4ndoHF3tjX/exec';
-const VIEW_START = 14 * 60, VIEW_END = 21 * 60;   // calendar opens showing 2 PM to 9 PM
+let VIEW_START = 14 * 60, VIEW_END = 21 * 60;   // calendar opens showing 2 PM to 9 PM
+/* To-do mode (kitchen only): the calendar shrinks to the current hour and the to-do lists take the
+   space. It stays on, even after the screen sleeps and reloads, until someone taps Calendar. */
+let TODO_MODE = localStorage.getItem('fb.todoMode') === '1' && !matchMedia('(max-width: 700px)').matches && !/[?&]phone\b/.test(location.search);
+function setViewHours() {
+  if (TODO_MODE) { VIEW_START = new Date().getHours() * 60; VIEW_END = VIEW_START + 60; }
+  else { VIEW_START = 14 * 60; VIEW_END = 21 * 60; }
+}
+setViewHours();
 const NUM_DAYS = 42;                               // today + 6 weeks; 5 fit on screen
 const IDLE_RETURN_MS = 20000;                      // snap back to today after 20 s untouched
 const POLL_MS = 60000;                             // check for changes every minute
@@ -1009,9 +1039,9 @@ function renderKids() {
     ['pointerdown', 'touchstart', 'wheel', 'scroll'].forEach(ev => tasks.addEventListener(ev, markTouch, { passive: true }));
     kidSlots[id] = { count, lunch, tasks };
     return el('section', { class: 'prow card', style: css(id), 'data-id': id },
-      el('div', { class: 'pname' }, el('button', { type: 'button', class: 'nchip', 'data-who': id, 'aria-pressed': 'false', 'aria-label': `Show only ${p.name}'s events`, onclick: () => toggleFocus(id) }, p.name), count),
-      lunch, tasks,
-      el('div', { class: 'adder' }, el('button', { type: 'button', class: 'add', 'aria-label': `Add a to-do for ${p.name}`, onclick: () => openAddSheet({ who: id }) }, '+ Add')));
+      el('div', { class: 'pname' }, el('button', { type: 'button', class: 'nchip', 'data-who': id, 'aria-pressed': 'false', 'aria-label': `Show only ${p.name}'s events`, onclick: () => toggleFocus(id) }, p.name), count,
+        el('button', { type: 'button', class: 'add', 'aria-label': `Add a to-do for ${p.name}`, onclick: () => openAddSheet({ who: id }) }, '+ Add')),
+      lunch, tasks);
   }));
 }
 function renderTodos() {
@@ -1112,6 +1142,7 @@ function sizeCal() {
   const inFlow = [...st.children].filter(c => c.offsetParent !== null && !['absolute', 'fixed'].includes(getComputedStyle(c).position));
   const others = inFlow.filter(c => c !== sec).reduce((a, c) => a + c.offsetHeight, 0);
   const h = 1536 - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others - gap * (inFlow.length - 1);
+  if (TODO_MODE) { sec.style.flex = 'none'; sec.style.height = '300px'; return; }
   sec.style.flex = 'none'; sec.style.height = Math.max(320, Math.floor(h)) + 'px';
 }
 function renderCalendar() {
@@ -1288,7 +1319,7 @@ setInterval(() => {
   if (Date.now() - lastTouch > IDLE_RETURN_MS) {
     if (!atHome()) goHome(false);   // jump straight back; animated scrolling looked jerky on the panel
     if (allDayOpen) { allDayOpen = false; renderCalendar(); }
-    document.querySelectorAll('.prow .tasks').forEach(u => { if (u.scrollLeft > 0) u.scrollLeft = 0; });
+    document.querySelectorAll('.prow .tasks').forEach(u => { if (u.scrollLeft > 0) u.scrollLeft = 0; if (u.scrollTop > 0) u.scrollTop = 0; });
   }
   updateHome();
 }, 1000);
@@ -1674,6 +1705,22 @@ function applyTheme(t) {
   b.setAttribute('aria-pressed', String(t === 'dark'));
 }
 applyTheme(load('famcal.theme', 'light'));
+function showTodoMode() {
+  $('#stage').classList.toggle('todomode', TODO_MODE);
+  $('#tmBtn').setAttribute('aria-pressed', String(TODO_MODE));
+  $('#tmBtn').innerHTML = TODO_MODE
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Calendar'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 12.5l3 3 5.5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>To-dos';
+}
+showTodoMode();
+$('#tmBtn').addEventListener('click', () => {
+  markTouch();
+  TODO_MODE = !TODO_MODE;
+  try { localStorage.setItem('fb.todoMode', TODO_MODE ? '1' : '0'); } catch (e) {}
+  setViewHours(); showTodoMode();
+  allDayOpen = false; renderCalendar(); goHome(false); updateHome();
+  document.querySelectorAll('.prow .tasks').forEach(u => { u.scrollLeft = 0; u.scrollTop = 0; });
+});
 $('#themeBtn').addEventListener('click', () => {
   const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   save('famcal.theme', t); applyTheme(t);
@@ -2434,7 +2481,7 @@ function renderAll() {
   renderCalendar();
   renderShop();
 }
-setInterval(() => { renderBanner(); renderCalendar(); }, 60000);   // moves the now-line, rolls over at midnight
+setInterval(() => { renderBanner(); const was = VIEW_START; setViewHours(); renderCalendar(); if (VIEW_START !== was) goHome(false); }, 60000);   // moves the now-line, rolls over at midnight, and in To-do mode moves on to the next hour
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { retryMs = 3000; flush(); refresh(); } });
 
 let fullW = 0, fullH = 0;
